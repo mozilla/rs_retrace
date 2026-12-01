@@ -42,3 +42,24 @@ run the tests:
 maturin develop --release
 pytest tests
 ```
+
+## Releasing
+
+The [release workflow](../.github/workflows/release.yml) builds abi3
+wheels for Linux (glibc and musl), Windows, and macOS on x86_64 and arm64,
+plus an sdist. It tests each wheel on Python 3.10 to 3.15.
+
+To publish version `X.Y.Z`:
+
+1. Set `version = "X.Y.Z"` in `retrace-py/Cargo.toml` and commit.
+2. Push a `vX.Y.Z` tag. The workflow checks that the tag matches the
+   version, then publishes to PyPI.
+
+Running the workflow manually from the Actions tab publishes to TestPyPI
+instead. Publishing uses [trusted publishing](https://docs.pypi.org/trusted-publishers/),
+so no API token is needed. The trusted publisher for `rs-retrace` names this
+repository, the workflow file `release.yml`, and the GitHub environment
+`release`. Publishing to TestPyPI needs the same trusted publisher on
+TestPyPI. Requiring a reviewer on the `release` environment adds a manual
+approval before each upload.
+
