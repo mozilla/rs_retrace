@@ -31,7 +31,8 @@ RETRACED = (
 @pytest.fixture
 def mapping_path(tmp_path: Path) -> Path:
     path = tmp_path / "mapping.txt"
-    path.write_text(MAPPING)
+    # Without newline="", Windows would write "\r\n" line endings.
+    path.write_text(MAPPING, newline="")
     return path
 
 
@@ -57,7 +58,7 @@ def test_accepts_trace_text_bytes_and_paths(
     retracer: rs_retrace.Retracer, tmp_path: Path
 ) -> None:
     trace_path = tmp_path / "trace.txt"
-    trace_path.write_text(TRACE)
+    trace_path.write_text(TRACE, newline="")
     traces: list[str | bytes | bytearray | Path] = [
         TRACE,
         TRACE.encode(),
