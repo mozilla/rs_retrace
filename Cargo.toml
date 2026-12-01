@@ -7,6 +7,7 @@ version = "0.0.1"
 edition = "2021"
 description = "Retrace R8 and ProGuard mappings in Rust"
 license = "MPL-2.0"
+repository = "https://github.com/mozilla/rs_retrace"
 readme = "README.md"
 documentation = "https://docs.rs/rs_retrace"
 keywords = ["android", "r8", "proguard", "retrace", "deobfuscation"]

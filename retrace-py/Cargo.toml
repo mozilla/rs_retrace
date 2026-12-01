@@ -4,6 +4,7 @@ version = "0.0.1"
 edition = "2021"
 description = "Python bindings for rs_retrace"
 license = "MPL-2.0"
+repository = "https://github.com/mozilla/rs_retrace"
 publish = false
 
 [lib]
