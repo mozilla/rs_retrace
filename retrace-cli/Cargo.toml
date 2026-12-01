@@ -1,0 +1,14 @@
+[package]
+name = "retrace-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Command-line retrace for R8 and ProGuard mappings, compatible with R8's retrace"
+license = "MPL-2.0"
+
+[[bin]]
+name = "retrace"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+rs_retrace = { path = ".." }

@@ -1,0 +1,18 @@
+[workspace]
+members = ["retrace-cli", "retrace-py"]
+
+[package]
+name = "rs_retrace"
+version = "0.1.0"
+edition = "2021"
+description = "Retrace R8 and ProGuard mappings in Rust"
+license = "MPL-2.0"
+
+[dependencies]
+serde_json = "1"
+memchr = "2.7"
+hashbrown = { version = "0.16", default-features = false, features = ["default-hasher", "inline-more"] }
+
+[[bench]]
+name = "performance"
+harness = false

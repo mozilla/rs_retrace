@@ -1,0 +1,1922 @@
+{
+  "AmbiguousInlineFramesStackTrace": {
+    "year": 2023,
+    "mapping": [
+      "com.android.tools.r8.R8 -> a.a:",
+      "  1:1:void foo(int):42:44 -> a",
+      "  1:1:void bar(int, int):32 -> a",
+      "  1:1:void baz(int, int):10 -> a",
+      ""
+    ],
+    "input": [
+      "com.android.tools.r8.CompilationException:",
+      "    at a.a.a(Unknown Source:1)"
+    ],
+    "expected": [
+      "com.android.tools.r8.CompilationException:",
+      "    at com.android.tools.r8.R8.foo(R8.java:42)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java:43)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java:44)",
+      "    at com.android.tools.r8.R8.bar(R8.java:32)",
+      "    at com.android.tools.r8.R8.baz(R8.java:10)"
+    ],
+    "verbose": [
+      "com.android.tools.r8.CompilationException:",
+      "    at com.android.tools.r8.R8.void foo(int)(R8.java:42)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java:43)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java:44)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java:32)",
+      "    at com.android.tools.r8.R8.void baz(int,int)(R8.java:10)"
+    ]
+  },
+  "AmbiguousMethodVerboseStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> a.a:",
+      "    com.android.Foo main(java.lang.String[],com.android.Bar) -> a",
+      "    com.android.Foo main(java.lang.String[]) -> b",
+      "    void main(com.android.Bar) -> b",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a.c(Foo.java)",
+      "\tat a.a.b(Bar.java)",
+      "\tat a.a.a(Baz.java)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.c(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.c(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.com.android.Foo main(java.lang.String[])(Main.java)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void main(com.android.Bar)(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.com.android.Foo main(java.lang.String[],com.android.Bar)(Main.java)"
+    ]
+  },
+  "AmbiguousMissingLineStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.R8 -> a.a:",
+      "  void foo(int) -> a",
+      "  void bar(int, int) -> a",
+      ""
+    ],
+    "input": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at a.a.a(Unknown Source:7)",
+      "    at a.a.a(Unknown Source:8)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at a.a.a(Unknown Source:9)",
+      "    ... 42 more"
+    ],
+    "expected": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.bar(R8.java:7)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java:7)",
+      "    at com.android.tools.r8.R8.bar(R8.java:8)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java:8)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.bar(R8.java:9)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java:9)",
+      "    ... 42 more"
+    ],
+    "verbose": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java:7)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java:7)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java:8)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java:8)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java:9)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java:9)",
+      "    ... 42 more"
+    ]
+  },
+  "AmbiguousMultipleInlineStackTrace": {
+    "year": 2023,
+    "mapping": [
+      "com.android.tools.r8.Internal -> com.android.tools.r8.Internal:",
+      "  10:10:void some.inlinee1(int):10:10 -> zza",
+      "  10:10:void foo(int):10 -> zza",
+      "  11:12:void foo(int):11:12 -> zza",
+      "  10:10:void some.inlinee2(int, int):20:20 -> zza",
+      "  10:10:void foo(int, int):42 -> zza",
+      ""
+    ],
+    "input": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat com.android.tools.r8.Internal.zza(SourceFile:10)"
+    ],
+    "expected": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat some.inlinee1(some.java:10)",
+      "\t<OR> at some.inlinee2(some.java:20)",
+      "\tat com.android.tools.r8.Internal.foo(Internal.java:10)",
+      "\t<OR> at com.android.tools.r8.Internal.foo(Internal.java:42)"
+    ],
+    "verbose": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat some.void inlinee1(int)(some.java:10)",
+      "\t<OR> at some.void inlinee2(int,int)(some.java:20)",
+      "\tat com.android.tools.r8.Internal.void foo(int)(Internal.java:10)",
+      "\t<OR> at com.android.tools.r8.Internal.void foo(int,int)(Internal.java:42)"
+    ]
+  },
+  "AmbiguousStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.R8 -> a.a:",
+      "  void foo(int) -> a",
+      "  void bar(int, int) -> a",
+      ""
+    ],
+    "input": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at a.a.a(Unknown Source)",
+      "    at a.a.a(Unknown Source)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at a.a.a(Unknown Source)",
+      "    ... 42 more"
+    ],
+    "expected": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.bar(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java)",
+      "    at com.android.tools.r8.R8.bar(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.bar(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java)",
+      "    ... 42 more"
+    ],
+    "verbose": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java)",
+      "    ... 42 more"
+    ]
+  },
+  "AmbiguousWithMultipleLineMappingsStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.Internal -> com.android.tools.r8.Internal:",
+      "  10:10:void foo(int):10:10 -> zza",
+      "  11:11:void foo(int):11:11 -> zza",
+      "  12:12:void foo(int):12:12 -> zza",
+      ""
+    ],
+    "input": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)",
+      "\tat com.android.tools.r8.Internal.zza(Unknown)"
+    ],
+    "expected": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)",
+      "\tat com.android.tools.r8.Internal.foo(Internal.java)"
+    ],
+    "verbose": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)",
+      "\tat com.android.tools.r8.Internal.void foo(int)(Internal.java)"
+    ]
+  },
+  "AmbiguousWithSignatureStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.Internal -> com.android.tools.r8.Internal:",
+      "  10:10:void foo(int):10:10 -> zza",
+      "  11:11:void foo(int, int):11:11 -> zza",
+      "  12:12:void foo(int, boolean):12:12 -> zza",
+      "  13:13:boolean foo(int, int):13:13 -> zza",
+      ""
+    ],
+    "input": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)",
+      "\tat com.android.tools.r8.Internal.zza(Unknown)"
+    ],
+    "expected": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)",
+      "\tat com.android.tools.r8.Internal.foo(Internal.java)"
+    ],
+    "verbose": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)",
+      "\tat com.android.tools.r8.Internal.boolean foo(int,int)(Internal.java)",
+      "\t<OR> at com.android.tools.r8.Internal.void foo(int)(Internal.java)",
+      "\t<OR> at com.android.tools.r8.Internal.void foo(int,boolean)(Internal.java)",
+      "\t<OR> at com.android.tools.r8.Internal.void foo(int,int)(Internal.java)"
+    ]
+  },
+  "AutoStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.AutoTest -> qtr:",
+      "  46:46:void foo(int):200:200 -> a",
+      "  17:19:void foo(int,int):23:25 -> a",
+      ""
+    ],
+    "input": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat qtr.a(:com.google.android.gms@203915081@20.39.15 (060808-335085812):46)",
+      "\tat qtr.a(:com.google.android.gms@203915081@20.39.15 (060808-335085812):18)"
+    ],
+    "expected": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat com.android.tools.r8.AutoTest.foo(AutoTest.java:200)",
+      "\tat com.android.tools.r8.AutoTest.foo(AutoTest.java:24)"
+    ],
+    "verbose": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat com.android.tools.r8.AutoTest.void foo(int)(AutoTest.java:200)",
+      "\tat com.android.tools.r8.AutoTest.void foo(int,int)(AutoTest.java:24)"
+    ]
+  },
+  "CircularReferenceStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "foo.bar.Baz -> A.A:",
+      "foo.bar.Qux -> A.B:",
+      ""
+    ],
+    "input": [
+      "        [CIRCULAR REFERENCE: A.A]",
+      " [CIRCULAR REFERENCE: A.B]",
+      "        [CIRCULAR REFERENCE: None.existing.class]",
+      "        [CIRCULAR REFERENCE: A.A] ",
+      "        [CIRCU:AA]",
+      "        [CIRCULAR REFERENCE: A.A",
+      "        [CIRCULAR REFERENCE: ]",
+      "        [CIRCULAR REFERENCE: None existing class]"
+    ],
+    "expected": [
+      "        [CIRCULAR REFERENCE: foo.bar.Baz]",
+      " [CIRCULAR REFERENCE: foo.bar.Qux]",
+      "        [CIRCULAR REFERENCE: None.existing.class]",
+      "        [CIRCULAR REFERENCE: foo.bar.Baz] ",
+      "        [CIRCU:AA]",
+      "        [CIRCULAR REFERENCE: foo.bar.Baz",
+      "        [CIRCULAR REFERENCE: ]",
+      "        [CIRCULAR REFERENCE: None existing class]"
+    ]
+  },
+  "ClassWithDashStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# {\"id\":\"com.android.tools.r8.mapping\",\"version\":\"1.0\"}",
+      "Unused -> I$-CC:",
+      "# {\"id\":\"com.android.tools.r8.synthesized\"}",
+      "    66:66:void I.staticMethod() -> staticMethod",
+      "    66:66:void staticMethod():0 -> staticMethod",
+      "    # {\"id\":\"com.android.tools.r8.synthesized\"}",
+      ""
+    ],
+    "input": [
+      "java.lang.NullPointerException",
+      "\tat I$-CC.staticMethod(I.java:66)",
+      "\tat Main.main(Main.java:73)"
+    ],
+    "expected": [
+      "java.lang.NullPointerException",
+      "\tat I.staticMethod(I.java:66)",
+      "\tat Main.main(Main.java:73)"
+    ],
+    "verbose": [
+      "java.lang.NullPointerException",
+      "\tat I.void staticMethod()(I.java:66)",
+      "\tat Main.main(Main.java:73)"
+    ]
+  },
+  "ColonInFileNameStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "some.Class -> a:",
+      "# {\"id\":\"sourceFile\",\"fileName\":\"Class.kt\"}",
+      "    1:3:int strawberry(int):99:101 -> s",
+      "    4:5:int mango(float):121:122 -> s",
+      "    int passionFruit(float):121:121 -> t",
+      ""
+    ],
+    "input": [
+      "  at a.s(:foo::bar:1)",
+      "  at a.t(:foo::bar:)"
+    ],
+    "expected": [
+      "  at some.Class.strawberry(Class.kt:99)",
+      "  at some.Class.passionFruit(Class.kt:121)"
+    ],
+    "verbose": [
+      "  at some.Class.int strawberry(int)(Class.kt:99)",
+      "  at some.Class.int passionFruit(float)(Class.kt:121)"
+    ]
+  },
+  "DifferentLineNumberSpanStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> a:",
+      "  void method1(java.lang.String):42:44 -> a",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a(Unknown Source:1)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.method1(Main.java:42)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.method1(Main.java:43)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.method1(Main.java:44)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:42)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:43)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:44)"
+    ]
+  },
+  "ExceptionMessageWithClassNameInMessage": {
+    "year": 2023,
+    "mapping": [
+      "foo.bar.baz -> net:"
+    ],
+    "input": [
+      "10-26 19:26:24.749 10159 26250 26363 E Tycho.crl: Exception",
+      "10-26 19:26:24.749 10159 26250 26363 E Tycho.crl: java.util.concurrent.ExecutionException: ary: eu: Exception in CronetUrlRequest: net::ERR_CONNECTION_CLOSED, ErrorCode=5, InternalErrorCode=-100, Retryable=true"
+    ],
+    "expected": [
+      "10-26 19:26:24.749 10159 26250 26363 E Tycho.crl: Exception",
+      "10-26 19:26:24.749 10159 26250 26363 E Tycho.crl: java.util.concurrent.ExecutionException: ary: eu: Exception in CronetUrlRequest: foo.bar.baz::ERR_CONNECTION_CLOSED, ErrorCode=5, InternalErrorCode=-100, Retryable=true"
+    ]
+  },
+  "FileNameExtensionStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "foo.bar.baz -> a.b.c:",
+      "R8 -> R8:",
+      ""
+    ],
+    "input": [
+      "a.b.c: Problem when compiling program",
+      "    at R8.main(App:800)",
+      "    at R8.main(Native Method)",
+      "    at R8.main(Main.java:)",
+      "    at R8.main(Main.kt:1)",
+      "    at R8.main(Main.foo)",
+      "    at R8.main()",
+      "    at R8.main(Unknown)",
+      "    at R8.main(SourceFile)",
+      "    at R8.main(SourceFile:1)",
+      "Suppressed: a.b.c: You have to write the program first",
+      "    at R8.retrace(App:184)",
+      "    ... 7 more"
+    ],
+    "expected": [
+      "foo.bar.baz: Problem when compiling program",
+      "    at R8.main(R8.java:800)",
+      "    at R8.main(Native Method)",
+      "    at R8.main(R8.java)",
+      "    at R8.main(R8.kt:1)",
+      "    at R8.main(R8.java)",
+      "    at R8.main(R8.java)",
+      "    at R8.main(R8.java)",
+      "    at R8.main(R8.java)",
+      "    at R8.main(R8.java:1)",
+      "Suppressed: foo.bar.baz: You have to write the program first",
+      "    at R8.retrace(R8.java:184)",
+      "    ... 7 more"
+    ]
+  },
+  "FoundMethodVerboseStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> a.a:",
+      "    7:7:com.android.Foo main(java.lang.String[],com.android.Bar):102 -> a",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a.a(Foo.java:7)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:102)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.com.android.Foo main(java.lang.String[],com.android.Bar)(Main.java:102)"
+    ]
+  },
+  "IdentityMappingStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.One -> a:",
+      "  10:10:void foo(int) -> a",
+      "com.android.tools.r8.Other -> b:",
+      "  11:11:void bar(int, int) -> a",
+      "  11:11:boolean baz(int, int) -> a",
+      "com.android.tools.r8.Third -> c:",
+      "  12:12:void qux(int) -> a",
+      "  12:12:void other(int, int) -> b",
+      "  12:12:boolean quux(int, int) -> a",
+      ""
+    ],
+    "input": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat a.a(:10)",
+      "\tat b.a(:11)",
+      "\tat c.a(:12)"
+    ],
+    "expected": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat com.android.tools.r8.One.foo(One.java:10)",
+      "\tat com.android.tools.r8.Other.bar(Other.java:11)",
+      "\tat com.android.tools.r8.Other.baz(Other.java:11)",
+      "\tat com.android.tools.r8.Third.qux(Third.java:12)",
+      "\tat com.android.tools.r8.Third.quux(Third.java:12)"
+    ],
+    "verbose": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat com.android.tools.r8.One.void foo(int)(One.java:10)",
+      "\tat com.android.tools.r8.Other.void bar(int,int)(Other.java:11)",
+      "\tat com.android.tools.r8.Other.boolean baz(int,int)(Other.java:11)",
+      "\tat com.android.tools.r8.Third.void qux(int)(Third.java:12)",
+      "\tat com.android.tools.r8.Third.boolean quux(int,int)(Third.java:12)"
+    ]
+  },
+  "InlineFileNameStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    3:3:void foo.Bar$Baz.baz(long):0:0 -> main",
+      "    3:3:void Foo$Bar.bar(int):2 -> main",
+      "    3:3:void com.android.tools.r8.naming.retrace.Main$Foo.method1(java.lang.String):8 -> main",
+      "    3:3:void main(java.lang.String[]):7 -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.dummy:3)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.Bar$Baz.baz(Bar.java)",
+      "\tat Foo$Bar.bar(Foo.java:2)",
+      "\tat com.android.tools.r8.naming.retrace.Main$Foo.method1(Main.java:8)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:7)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.Bar$Baz.void baz(long)(Bar.java)",
+      "\tat Foo$Bar.void bar(int)(Foo.java:2)",
+      "\tat com.android.tools.r8.naming.retrace.Main$Foo.void method1(java.lang.String)(Main.java:8)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:7)"
+    ]
+  },
+  "InlineFileNameWithInnerClassesStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    3:3:void foo.Bar$Baz$Qux.baz(long):0:0 -> main",
+      "    3:3:void main(java.lang.String[]):7 -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.dummy:3)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.Bar$Baz$Qux.baz(Bar.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:7)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.Bar$Baz$Qux.void baz(long)(Bar.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:7)"
+    ]
+  },
+  "InlineInOutlineStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '2.0' }",
+      "outline.Class -> a:",
+      "  1:2:int some.inlinee():75:76 -> a",
+      "  1:2:int outline():0 -> a",
+      "# { 'id':'com.android.tools.r8.outline' }",
+      "some.Class -> b:",
+      "  1:1:void foo.bar.Baz.qux():42:42 -> s",
+      "  5:5:int foo.bar.baz.outlineCaller(int):98:98 -> s",
+      "  5:5:int outlineCaller(int):24 -> s",
+      "  27:27:int outlineCaller(int):0:0 -> s",
+      "# { 'id':'com.android.tools.r8.outlineCallsite', 'positions': { '1': 4, '2': 5 } }",
+      ""
+    ],
+    "input": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat a.a(:2)",
+      "\tat b.s(:27)"
+    ],
+    "expected": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.inlinee(some.java:76)",
+      "\tat foo.bar.baz.outlineCaller(baz.java:98)",
+      "\tat some.Class.outlineCaller(Class.java:24)"
+    ],
+    "verbose": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.int inlinee()(some.java:76)",
+      "\tat foo.bar.baz.int outlineCaller(int)(baz.java:98)",
+      "\tat some.Class.int outlineCaller(int)(Class.java:24)"
+    ]
+  },
+  "InlineNoLineAssumeNoInlineAmbiguousStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "retrace.Main -> a:",
+      "    void otherMain(java.lang.String[]) -> foo",
+      "    2:2:void method1(java.lang.String):0:0 -> foo",
+      "    2:2:void main(java.lang.String[]):0 -> foo",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.foo(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.otherMain(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.void otherMain(java.lang.String[])(Main.java)"
+    ]
+  },
+  "InlineNoLineNumberAssumeNoInlineStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "retrace.Main -> a:",
+      "    1:1:void method1(java.lang.String):0:0 -> foo",
+      "    1:1:void main(java.lang.String[]):0 -> foo",
+      "    2:2:void method2(int):0:0 -> foo",
+      "    2:2:void main(java.lang.String[]):0 -> foo",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.foo(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.main(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.void main(java.lang.String[])(Main.java)"
+    ]
+  },
+  "InlineNoLineNumberStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    1:1:void method1(java.lang.String):0:0 -> main",
+      "    1:1:void main(java.lang.String[]):0 -> main",
+      "    2:2:void method2(int):0:0 -> main",
+      "    2:2:void method1(java.lang.String):0 -> main",
+      "    2:2:void main(java.lang.String[]):0 -> main",
+      "    3:3:void method3(long):0:0 -> main",
+      "    3:3:void method2(int):0 -> main",
+      "    3:3:void method1(java.lang.String):0 -> main",
+      "    3:3:void main(java.lang.String[]):0 -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(:3)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.method3(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.method2(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.method1(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method3(long)(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method2(int)(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java)"
+    ]
+  },
+  "InlineNoLineWithBaseEntryNumberAssumeNoInlineStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "retrace.Main -> a:",
+      "    void main(java.lang.String[]) -> foo",
+      "    1:1:void method1(java.lang.String):0:0 -> foo",
+      "    1:1:void main(java.lang.String[]):0 -> foo",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.foo(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.main(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.void main(java.lang.String[])(Main.java)"
+    ]
+  },
+  "InlinePreambleNoOriginalStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "retrace.Main -> a:",
+      "    0:1:void main(java.lang.String[]) -> foo",
+      "    2:2:void method1(java.lang.String):0:0 -> foo",
+      "    2:2:void main(java.lang.String[]):0 -> foo",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.foo(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.main(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat retrace.Main.void main(java.lang.String[])(Main.java)"
+    ]
+  },
+  "InlineRemoveFrameJava17StackTrace": {
+    "year": 2023,
+    "mapping": [
+      "# {'id':'com.android.tools.r8.mapping','version':'2.2'}",
+      "foo.Class -> A:",
+      "    1:5:void inlinable():90:90 -> a",
+      "    1:5:void caller():97 -> a",
+      "      # {'id':'com.android.tools.r8.rewriteFrame','conditions':['throws(Ljava/lang/NullPointerException;)'],'actions':['removeInnerFrames(1)']}",
+      "    1:5:void outerCaller():107 -> a",
+      "    1:1:void main():111:111 -> main"
+    ],
+    "input": [
+      "java.lang.NullPointerException",
+      "\tat A.a(SourceFile:1)",
+      "\tat A.main(SourceFile:1)"
+    ],
+    "expected": [
+      "java.lang.NullPointerException",
+      "\tat foo.Class.caller(Class.java:97)",
+      "\tat foo.Class.outerCaller(Class.java:107)",
+      "\tat foo.Class.main(Class.java:111)"
+    ],
+    "verbose": [
+      "java.lang.NullPointerException",
+      "\tat foo.Class.void caller()(Class.java:97)",
+      "\tat foo.Class.void outerCaller()(Class.java:107)",
+      "\tat foo.Class.void main()(Class.java:111)"
+    ]
+  },
+  "InlineSourceFileContextStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary -> com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary:",
+      "# {\"id\":\"sourceFile\",\"fileName\":\"KotlinJavaSourceFileTestLibrary.kt\"}",
+      "    void <init>() -> <init>",
+      "com.google.appreduce.remapper.KotlinJavaSourceFileTestObject -> com.google.appreduce.remapper.KotlinJavaSourceFileTestObject:",
+      "    void <init>() -> <init>",
+      "    1:1:void com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary.throwsException():22:22 -> main",
+      "    1:1:void com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary.callsThrowsException():19 -> main",
+      "    1:1:void main(java.lang.String[]):32 -> main",
+      "    2:7:void printStackTraceUpToMain(java.lang.Exception):19:24 -> main",
+      "    2:7:void main(java.lang.String[]):34 -> main"
+    ],
+    "input": [
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestObject.main(KotlinJavaSourceFileTestObject.java:1)"
+    ],
+    "expected": [
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary.throwsException(KotlinJavaSourceFileTestLibrary.kt:22)",
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary.callsThrowsException(KotlinJavaSourceFileTestLibrary.kt:19)",
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestObject.main(KotlinJavaSourceFileTestObject.java:32)"
+    ],
+    "verbose": [
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary.void throwsException()(KotlinJavaSourceFileTestLibrary.kt:22)",
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestLibrary.void callsThrowsException()(KotlinJavaSourceFileTestLibrary.kt:19)",
+      "  at com.google.appreduce.remapper.KotlinJavaSourceFileTestObject.void main(java.lang.String[])(KotlinJavaSourceFileTestObject.java:32)"
+    ]
+  },
+  "InlineSourceFileStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "foo.Bar -> a:",
+      "# {\"id\":\"sourceFile\",\"fileName\":\"SourceFile1.kt\"}",
+      "foo.Baz -> b:",
+      "# {\"id\":\"sourceFile\",\"fileName\":\"SourceFile2.kt\"}",
+      "    1:1:void foo.Bar.method():22:22 -> c",
+      "    1:1:void main(java.lang.String[]):32 -> c"
+    ],
+    "input": [
+      "  at b.c(Unknown Source:1)"
+    ],
+    "expected": [
+      "  at foo.Bar.method(SourceFile1.kt:22)",
+      "  at foo.Baz.main(SourceFile2.kt:32)"
+    ],
+    "verbose": [
+      "  at foo.Bar.void method()(SourceFile1.kt:22)",
+      "  at foo.Baz.void main(java.lang.String[])(SourceFile2.kt:32)"
+    ]
+  },
+  "InlineWithLineNumbersStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    1:1:void main(java.lang.String[]):101:101 -> main",
+      "    2:4:void method1(java.lang.String):94:96 -> main",
+      "    2:4:void main(java.lang.String[]):102 -> main",
+      "    5:5:void method2(int):86:86 -> main",
+      "    5:5:void method1(java.lang.String):96 -> main",
+      "    5:5:void main(java.lang.String[]):102 -> main",
+      "    6:7:void method3(long):80:81 -> main",
+      "    6:7:void method2(int):88 -> main",
+      "    6:7:void method1(java.lang.String):96 -> main",
+      "    6:7:void main(java.lang.String[]):102 -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(InliningRetraceTest.java:7)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.method3(Main.java:81)",
+      "\tat com.android.tools.r8.naming.retrace.Main.method2(Main.java:88)",
+      "\tat com.android.tools.r8.naming.retrace.Main.method1(Main.java:96)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:102)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method3(long)(Main.java:81)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method2(int)(Main.java:88)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:96)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:102)"
+    ]
+  },
+  "InvalidMinifiedRangeStackTrace": {
+    "year": 2023,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    5:3:void main(java.lang.String[]) -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.dummy:3)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:3)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:3)"
+    ]
+  },
+  "InvalidOriginalRangeStackTrace": {
+    "year": 2023,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    2:5:void main(java.lang.String[]):5:2 -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.dummy:3)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:3)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:3)"
+    ]
+  },
+  "InvalidStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "foo.bar.baz -> a.b.c:"
+    ],
+    "input": [
+      "  hulubulu",
+      "  XXX, where are you",
+      "a.b.c: Problem when compiling program",
+      " . . . 7 more",
+      "  ... 7 more"
+    ],
+    "expected": [
+      "  hulubulu",
+      "  XXX, where are you",
+      "foo.bar.baz: Problem when compiling program",
+      " . . . 7 more",
+      "  ... 7 more"
+    ]
+  },
+  "LongLineStackTrace": {
+    "year": 2022,
+    "mapping": [
+      ""
+    ],
+    "input": [
+      "asdf():::asfasidfsadfsafassdfsalfkaskldfasjkl908435 439593409 5309 843 5980349085 9043598 04930 5 9084389 549 385 908435098435980 4390 5890435908 4389 0509345890 23904239s909090safasiofas90f0-safads0-fas0-f-0f-0fasdf0-asswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgf8u432iojt3u8io432jk t3u49t 489u4389u t438u9 t43y89t 3 489t y8934t34 89ytu8943tu8 984u3 t 8u934asdf(:asdfas0dfasd0fa0)S)DFD)SDF_SD)FSDKFJlsalk;dfjaklsdf())(SDFSdfaklsdfas0d9fwe89rio223oi4rwoiuqaoiwqiowpjaklcvewtujoiwrjweof asdfjaswdj foisadj f aswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgf8u432iojt3u8io432jk t3u49t 489u4389u t438u9 t43y89t 3 489t y8934t34 89ytu8943tu8 984u3 t 8u93asdf(:asdfas0dfasd0fa0)S)DFD)SDF_SD)FSDKFJlsalk;dfjaklsdf())(SDFSdfaklsdfas0d9fwe89rio223oi4rwoiuqaoiwqiowpjaklcvewtujoiwrjweof asdfjaswdj foisadj f aswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgf8u432iojt3u8io432jk t3u49t 489u4389u t438u9 t43y89t 3 489t y8934t34 89ytu8943tu8 984u3 t 8u9344asdf(:asdfas0dfasd0fa0)S)DFD)SDF_SD)FSDKFJlsalk;dfjaklsdf())(SDFSdfaklsdfas0d9fwe89rio223oi4rwoiuqaoiwqiowpjaklcvewtujoiwrjweof asdfjaswdj foisadj f aswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgfasdfsdf123asdfas9dfas09df9a090asdasdfasfasdf290909009fw90wf9w0f9e09w0f90w"
+    ],
+    "expected": [
+      "asdf():::asfasidfsadfsafassdfsalfkaskldfasjkl908435 439593409 5309 843 5980349085 9043598 04930 5 9084389 549 385 908435098435980 4390 5890435908 4389 0509345890 23904239s909090safasiofas90f0-safads0-fas0-f-0f-0fasdf0-asswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgf8u432iojt3u8io432jk t3u49t 489u4389u t438u9 t43y89t 3 489t y8934t34 89ytu8943tu8 984u3 t 8u934asdf(:asdfas0dfasd0fa0)S)DFD)SDF_SD)FSDKFJlsalk;dfjaklsdf())(SDFSdfaklsdfas0d9fwe89rio223oi4rwoiuqaoiwqiowpjaklcvewtujoiwrjweof asdfjaswdj foisadj f aswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgf8u432iojt3u8io432jk t3u49t 489u4389u t438u9 t43y89t 3 489t y8934t34 89ytu8943tu8 984u3 t 8u93asdf(:asdfas0dfasd0fa0)S)DFD)SDF_SD)FSDKFJlsalk;dfjaklsdf())(SDFSdfaklsdfas0d9fwe89rio223oi4rwoiuqaoiwqiowpjaklcvewtujoiwrjweof asdfjaswdj foisadj f aswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgf8u432iojt3u8io432jk t3u49t 489u4389u t438u9 t43y89t 3 489t y8934t34 89ytu8943tu8 984u3 t 8u9344asdf(:asdfas0dfasd0fa0)S)DFD)SDF_SD)FSDKFJlsalk;dfjaklsdf())(SDFSdfaklsdfas0d9fwe89rio223oi4rwoiuqaoiwqiowpjaklcvewtujoiwrjweof asdfjaswdj foisadj f aswioj df jaiowj fioweoji fqiwope fopiwqej fqweiopj fwqejiof qwoepijf eiwoj fqwioepjf wiqeof jqweoifiqu t8324981qu2398 rt3289 rt2489t euhiorjg kdfgfasdfsdf123asdfas9dfas09df9a090asdasdfasfasdf290909009fw90wf9w0f9e09w0f90w"
+    ]
+  },
+  "MapVersionWarningStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '99.0' }",
+      "some.Class -> a:",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a(:4)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat some.Class.a(Class.java:4)"
+    ],
+    "unknown_versions": [
+      "99.0"
+    ]
+  },
+  "MemberFieldOverlapStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "foo.Bar -> a.A:",
+      "  1:1:int method():5 -> a",
+      "  int field -> a",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.A.a(Bar.java:1)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.Bar.method(Bar.java:5)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.Bar.int method()(Bar.java:5)"
+    ]
+  },
+  "MovedSynthetizedInfoStackTraceTest": {
+    "year": 2023,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '2.2' }",
+      "com.android.tools.r8.BaseCommand$Builder -> foo.bar:",
+      "    1:1:void inlinee(java.util.Collection):0:0 -> inlinee$synthetic",
+      "    1:1:void inlinee$synthetic(java.util.Collection):0:0 -> inlinee$synthetic",
+      "    2:2:void inlinee(java.util.Collection):206:206 -> inlinee$synthetic",
+      "    2:2:void inlinee$synthetic(java.util.Collection):0:0 -> inlinee$synthetic",
+      "      # {\"id\":\"com.android.tools.r8.synthesized\"}",
+      "    4:4:void inlinee(java.util.Collection):208:208 -> inlinee$synthetic",
+      "    4:4:void inlinee$synthetic(java.util.Collection):0 -> inlinee$synthetic",
+      "    7:7:void error(origin.Origin,java.lang.Throwable):363:363 -> inlinee$synthetic",
+      "    7:7:void inlinee(java.util.Collection):210 -> inlinee$synthetic",
+      "    7:7:void inlinee$synthetic(java.util.Collection):0:0 -> inlinee$synthetic",
+      ""
+    ],
+    "input": [
+      "java.lang.RuntimeException: foobar",
+      "\tat foo.bar.inlinee$synthetic(BaseCommand.java:2)"
+    ],
+    "expected": [
+      "java.lang.RuntimeException: foobar",
+      "\tat com.android.tools.r8.BaseCommand$Builder.inlinee(BaseCommand.java:206)"
+    ],
+    "verbose": [
+      "java.lang.RuntimeException: foobar",
+      "\tat com.android.tools.r8.BaseCommand$Builder.void inlinee(java.util.Collection)(BaseCommand.java:206)"
+    ]
+  },
+  "MultipleDotsInFileNameStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "some.Class -> a:",
+      "# {\"id\":\"sourceFile\",\"fileName\":\"Class.kt\"}",
+      "    1:3:int strawberry(int):99:101 -> s",
+      "    4:5:int mango(float):121:122 -> s",
+      ""
+    ],
+    "input": [
+      "  at a.s(foo.bar.baz:1)"
+    ],
+    "expected": [
+      "  at some.Class.strawberry(Class.kt:99)"
+    ],
+    "verbose": [
+      "  at some.Class.int strawberry(int)(Class.kt:99)"
+    ]
+  },
+  "MultipleLinesNoLineNumberStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> foo.a:",
+      "    0:0:void method1(java.lang.String):42:42 -> a",
+      "    0:0:void main(java.lang.String[]):28 -> a",
+      "    1:1:void main(java.lang.String[]):153 -> a",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.a.a(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.method1(Main.java:42)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:28)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:42)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:28)"
+    ]
+  },
+  "MultipleMapVersionsWarningStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '98.0' }",
+      "some.Class -> a:",
+      "# { id: 'com.android.tools.r8.mapping', version: '99.0' }",
+      "some.other.Class -> b:",
+      "# { id: 'com.android.tools.r8.mapping', version: '1.0' }",
+      "some.third.Class -> c:",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a(:4)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat some.Class.a(Class.java:4)"
+    ],
+    "unknown_versions": [
+      "98.0",
+      "99.0"
+    ]
+  },
+  "MultipleOriginalLinesNoLineNumberStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> a:",
+      "    void method1(java.lang.String):42:43 -> a",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.method1(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:42)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:43)"
+    ]
+  },
+  "NamedModuleStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.Classloader -> classloader.a.b.a:",
+      "com.android.tools.r8.Main -> a:",
+      "  101:101:void main(java.lang.String[]):1:1 -> a",
+      "  12:12:void foo(java.lang.String[]):2:2 -> b",
+      "  80:80:void bar(java.lang.String[]):3:3 -> c",
+      "  81:81:void baz(java.lang.String[]):4:4 -> d",
+      "  9:9:void qux(java.lang.String[]):5:5 -> e"
+    ],
+    "input": [
+      "SomeFakeException: this is a fake exception",
+      "\tat classloader.a.b.a/named_module@9.0/a.a(:101)",
+      "\tat classloader.a.b.a//a.b(App.java:12)",
+      "\tat named_module@2.1/a.c(Lib.java:80)",
+      "\tat named_module/a.d(Lib.java:81)",
+      "\tat a.e(MyClass.java:9)"
+    ],
+    "expected": [
+      "SomeFakeException: this is a fake exception",
+      "\tat classloader.a.b.a/named_module@9.0/com.android.tools.r8.Main.main(Main.java:1)",
+      "\tat classloader.a.b.a//com.android.tools.r8.Main.foo(Main.java:2)",
+      "\tat named_module@2.1/com.android.tools.r8.Main.bar(Main.java:3)",
+      "\tat named_module/com.android.tools.r8.Main.baz(Main.java:4)",
+      "\tat com.android.tools.r8.Main.qux(Main.java:5)"
+    ],
+    "verbose": [
+      "SomeFakeException: this is a fake exception",
+      "\tat classloader.a.b.a/named_module@9.0/com.android.tools.r8.Main.void main(java.lang.String[])(Main.java:1)",
+      "\tat classloader.a.b.a//com.android.tools.r8.Main.void foo(java.lang.String[])(Main.java:2)",
+      "\tat named_module@2.1/com.android.tools.r8.Main.void bar(java.lang.String[])(Main.java:3)",
+      "\tat named_module/com.android.tools.r8.Main.void baz(java.lang.String[])(Main.java:4)",
+      "\tat com.android.tools.r8.Main.void qux(java.lang.String[])(Main.java:5)"
+    ]
+  },
+  "NoObfuscatedLineNumberWithOverrideTest": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> com.android.tools.r8.naming.retrace.Main:",
+      "    void main(java.lang.String):3 -> main",
+      "    void definedOverload():7 -> definedOverload",
+      "    void definedOverload(java.lang.String):11 -> definedOverload",
+      "    void overload1():7 -> overload",
+      "    void overload2(java.lang.String):11 -> overload",
+      "    void mainPC(java.lang.String[]):42 -> mainPC",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Unknown Source)",
+      "\tat com.android.tools.r8.naming.retrace.Main.overload(Unknown Source)",
+      "\tat com.android.tools.r8.naming.retrace.Main.definedOverload(Unknown Source)",
+      "\tat com.android.tools.r8.naming.retrace.Main.mainPC(:3)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:3)",
+      "\tat com.android.tools.r8.naming.retrace.Main.overload1(Main.java)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.overload2(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.definedOverload(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.mainPC(Main.java:42)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String)(Main.java:3)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void overload1()(Main.java:7)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void overload2(java.lang.String)(Main.java:11)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void definedOverload()(Main.java:7)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void definedOverload(java.lang.String)(Main.java:11)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void mainPC(java.lang.String[])(Main.java:42)"
+    ]
+  },
+  "NoObfuscationRangeMappingWithStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> foo:",
+      "    void foo(long):1:1 -> a",
+      "    void bar(int):3 -> b",
+      "    void baz():0:0 -> c",
+      "    void main(java.lang.String[]):0 -> d",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.a(Bar.dummy:0)",
+      "\tat foo.b(Foo.dummy:2)",
+      "\tat foo.c(Baz.dummy:8)",
+      "\tat foo.d(Qux.dummy:7)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.foo(Main.java:1)",
+      "\tat com.android.tools.r8.naming.retrace.Main.bar(Main.java:3)",
+      "\tat com.android.tools.r8.naming.retrace.Main.baz(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void foo(long)(Main.java:1)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void bar(int)(Main.java:3)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void baz()(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java)"
+    ]
+  },
+  "NpeInlineRetraceStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '2.0' }",
+      "some.Class -> a:",
+      "  4:4:void other.Class():23:23 -> a",
+      "  4:4:void caller(other.Class):7 -> a",
+      "  # { id: 'com.android.tools.r8.rewriteFrame', conditions: ['throws(Ljava/lang/NullPointerException;)'],  actions: ['removeInnerFrames(1)'] }",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.a(:4)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat some.Class.caller(Class.java:7)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat some.Class.void caller(other.Class)(Class.java:7)"
+    ]
+  },
+  "ObfucatedExceptionClassStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "foo.bar.baz -> a.b.c:"
+    ],
+    "input": [
+      "a.b.c: Problem when compiling program",
+      "    at r8.main(App:800)",
+      "Caused by: a.b.c: You have to write the program first",
+      "    at r8.retrace(App:184)",
+      "    ... 7 more"
+    ],
+    "expected": [
+      "foo.bar.baz: Problem when compiling program",
+      "    at r8.main(App:800)",
+      "Caused by: foo.bar.baz: You have to write the program first",
+      "    at r8.retrace(App:184)",
+      "    ... 7 more"
+    ]
+  },
+  "ObfuscatedRangeToSingleLineStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "foo.bar.Baz -> a:",
+      "  1:10:void qux():27:27 -> a",
+      "  11:15:void qux():42 -> a",
+      "  1337:1400:void foo.bar.Baz.quux():113:113 -> b",
+      "  1337:1400:void quuz():72 -> b",
+      ""
+    ],
+    "input": [
+      "UnknownException: This is just a fake exception",
+      "  at a.a(:8)",
+      "  at a.a(:13)",
+      "  at a.b(:1399)"
+    ],
+    "expected": [
+      "UnknownException: This is just a fake exception",
+      "  at foo.bar.Baz.qux(Baz.java:27)",
+      "  at foo.bar.Baz.qux(Baz.java:42)",
+      "  at foo.bar.Baz.quux(Baz.java:113)",
+      "  at foo.bar.Baz.quuz(Baz.java:72)"
+    ],
+    "verbose": [
+      "UnknownException: This is just a fake exception",
+      "  at foo.bar.Baz.void qux()(Baz.java:27)",
+      "  at foo.bar.Baz.void qux()(Baz.java:42)",
+      "  at foo.bar.Baz.void quux()(Baz.java:113)",
+      "  at foo.bar.Baz.void quuz()(Baz.java:72)"
+    ]
+  },
+  "OutlineInOutlineStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '2.0' }",
+      "outline1.Class -> a:",
+      "  4:4:int outline():0:0 -> a",
+      "# { 'id':'com.android.tools.r8.outline' }",
+      "outline2.Class -> b:",
+      "  6:6:int outline():0:0 -> a",
+      "# { 'id':'com.android.tools.r8.outlineCallsite', 'positions': { '4': 43 } }",
+      "  42:43:int outline():0:0 -> a",
+      "# { 'id':'com.android.tools.r8.outline' }",
+      "some.Class -> c:",
+      "  1:1:void foo.bar.Baz.qux():42:42 -> a",
+      "  10:11:int outlineCaller(int):98:98 -> a",
+      "  28:28:int outlineCaller(int):0:0 -> a",
+      "# { 'id':'com.android.tools.r8.outlineCallsite', 'positions': { '42': 10, '43': 11 } }",
+      ""
+    ],
+    "input": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat a.a(:4)",
+      "\tat b.a(:6)",
+      "\tat c.a(:28)"
+    ],
+    "expected": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.Class.outlineCaller(Class.java:98)"
+    ],
+    "verbose": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.Class.int outlineCaller(int)(Class.java:98)"
+    ]
+  },
+  "OutlineSimpleStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '2.0' }",
+      "outline.Class -> a:",
+      "  1:2:int outline() -> a",
+      "# { 'id':'com.android.tools.r8.outline' }",
+      "some.Class -> b:",
+      "  1:1:void foo.bar.Baz.qux():42:42 -> s",
+      "  4:4:int outlineCaller(int):98:98 -> s",
+      "  27:27:int outlineCaller(int):0:0 -> s",
+      "# { 'id':'com.android.tools.r8.outlineCallsite', 'positions': { '1': 4, '2': 5 } }",
+      ""
+    ],
+    "input": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat a.a(:1)",
+      "\tat b.s(:27)"
+    ],
+    "expected": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.Class.outlineCaller(Class.java:98)"
+    ],
+    "verbose": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.Class.int outlineCaller(int)(Class.java:98)"
+    ]
+  },
+  "OutlineWithInliningStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "# { id: 'com.android.tools.r8.mapping', version: '2.0' }",
+      "outline.Class -> a:",
+      "  1:2:int outline():0 -> a",
+      "# { 'id':'com.android.tools.r8.outline' }",
+      "some.Class -> b:",
+      "  1:1:void foo.bar.Baz.qux():42:42 -> s",
+      "  5:5:int foo.bar.baz.outlineCaller(int):98:98 -> s",
+      "  5:5:int outlineCaller(int):24 -> s",
+      "  27:27:int outlineCaller(int):0:0 -> s",
+      "# { 'id':'com.android.tools.r8.outlineCallsite', 'positions': { '1': 4, '2': 5 } }",
+      ""
+    ],
+    "input": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat a.a(:2)",
+      "\tat b.s(:27)"
+    ],
+    "expected": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat foo.bar.baz.outlineCaller(baz.java:98)",
+      "\tat some.Class.outlineCaller(Class.java:24)"
+    ],
+    "verbose": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat foo.bar.baz.int outlineCaller(int)(baz.java:98)",
+      "\tat some.Class.int outlineCaller(int)(Class.java:24)"
+    ]
+  },
+  "OutsideLineRangeStackTraceTest": {
+    "year": 2021,
+    "mapping": [
+      "some.other.Class -> a:",
+      "  void method1():42:42 -> a",
+      "some.Class -> b:",
+      "  1:3:void method2():11:13 -> a",
+      "  4:4:void method2():10:10 -> a",
+      ""
+    ],
+    "input": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat a.a(:2)",
+      "\tat a.a(Unknown Source)",
+      "\tat b.a(:27)",
+      "\tat b.a(Unknown Source)"
+    ],
+    "expected": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.other.Class.method1(Class.java:42)",
+      "\tat some.other.Class.method1(Class.java:42)",
+      "\tat some.Class.a(Class.java:27)",
+      "\tat some.Class.method2(Class.java)"
+    ],
+    "verbose": [
+      "java.io.IOException: INVALID_SENDER",
+      "\tat some.other.Class.void method1()(Class.java:42)",
+      "\tat some.other.Class.void method1()(Class.java:42)",
+      "\tat some.Class.a(Class.java:27)",
+      "\tat some.Class.void method2()(Class.java)"
+    ]
+  },
+  "OverloadSameLineTest": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> foo.a:",
+      "    1:1:void overload():7:7 -> overload",
+      "    1:1:void overload(java.lang.String):13:13 -> overload",
+      "    1:1:void overload(int):15:15 -> overload",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.a.overload(Main.java:1)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.overload(Main.java:7)",
+      "\tat com.android.tools.r8.naming.retrace.Main.overload(Main.java:13)",
+      "\tat com.android.tools.r8.naming.retrace.Main.overload(Main.java:15)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void overload()(Main.java:7)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void overload(java.lang.String)(Main.java:13)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void overload(int)(Main.java:15)"
+    ]
+  },
+  "OverloadedWithAndWithoutRangeStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "some.Class -> A:",
+      "  java.util.List select(java.util.List) -> a",
+      "  3:3:void sync():425:425 -> a",
+      "  void cancel(java.lang.String[]) -> a",
+      ""
+    ],
+    "input": [
+      "  at A.a(SourceFile:3)"
+    ],
+    "expected": [
+      "  at some.Class.sync(Class.java:425)"
+    ],
+    "verbose": [
+      "  at some.Class.void sync()(Class.java:425)"
+    ]
+  },
+  "PGStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.google.apps.sectionheader.SectionHeaderListController -> com.google.apps.sectionheader.SectionHeaderListController:",
+      "com.google.apps.Controller -> com.google.apps.Controller:",
+      ""
+    ],
+    "input": [
+      "09-16 15:43:01.249 23316 23316 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean com.google.android.foo(com.google.android.foo.Data$Key)' on a null object reference",
+      "09-16 15:43:01.249 23316 23316 E AndroidRuntime:        at com.google.apps.sectionheader.SectionHeaderListController.onToolbarStateChanged(PG:586)",
+      "09-16 15:43:01.249 23316 23316 E AndroidRuntime:        at com.google.apps.Controller.onToolbarStateChanged(PG:1087)"
+    ],
+    "expected": [
+      "09-16 15:43:01.249 23316 23316 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean com.google.android.foo(com.google.android.foo.Data$Key)' on a null object reference",
+      "09-16 15:43:01.249 23316 23316 E AndroidRuntime:        at com.google.apps.sectionheader.SectionHeaderListController.onToolbarStateChanged(SectionHeaderListController.java:586)",
+      "09-16 15:43:01.249 23316 23316 E AndroidRuntime:        at com.google.apps.Controller.onToolbarStateChanged(Controller.java:1087)"
+    ]
+  },
+  "PreambleLineNumberStackTrace": {
+    "year": 2023,
+    "mapping": [
+      "kotlin.ResultKt -> kotlin.t:",
+      "  1:1:void createFailure(java.lang.Throwable):122:122 -> a",
+      "  2:2:void createFailure(java.lang.Throwable):124:124 -> a",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at kotlin.t.a(SourceFile)",
+      "  at kotlin.t.a(SourceFile:0)",
+      "  at kotlin.t.a(SourceFile:1)",
+      "  at kotlin.t.a(SourceFile:2)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at kotlin.ResultKt.createFailure(Result.kt)",
+      "  at kotlin.ResultKt.createFailure(Result.kt)",
+      "  at kotlin.ResultKt.createFailure(Result.kt:122)",
+      "  at kotlin.ResultKt.createFailure(Result.kt:124)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at kotlin.ResultKt.void createFailure(java.lang.Throwable)(Result.kt)",
+      "  at kotlin.ResultKt.void createFailure(java.lang.Throwable)(Result.kt)",
+      "  at kotlin.ResultKt.void createFailure(java.lang.Throwable)(Result.kt:122)",
+      "  at kotlin.ResultKt.void createFailure(java.lang.Throwable)(Result.kt:124)"
+    ]
+  },
+  "ResidualSignatureOnOuterFrameStackTrace": {
+    "year": 2023,
+    "mapping": [
+      "# {'id':'com.android.tools.r8.mapping','version':'2.2'}",
+      "kotlinx.coroutines.BuildersKt -> mapping:",
+      "  1:1:void pruned.class.method(kotlinx.coroutines.CoroutineScope):10:10 -> g",
+      "  2:2:void pruned.class.method(kotlinx.coroutines.CoroutineScope):0:0 -> g",
+      "  2:2:void pruned.class.method(kotlinx.coroutines.CoroutineScope):0 -> g",
+      "  # {'id':'com.android.tools.r8.residualsignature', 'signature':'(LX;)V'}",
+      "  3:3:void pruned.class.method(kotlinx.coroutines.CoroutineScope):30:30 -> g"
+    ],
+    "input": [
+      "\tat mapping.g(SourceFile)"
+    ],
+    "expected": [
+      "\tat pruned.class.method(class.java)"
+    ],
+    "verbose": [
+      "\tat pruned.class.void method(kotlinx.coroutines.CoroutineScope)(class.java)"
+    ]
+  },
+  "RetraceAssertionErrorStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "com.android.tools.r8.retrace.Retrace -> com.android.tools.r8.retrace.Retrace:",
+      "    boolean $assertionsDisabled -> a",
+      "    1:5:void <clinit>():34:38 -> <clinit>",
+      "    1:1:void <init>():35:35 -> <init>",
+      "    1:7:com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer getMappingSupplier(java.lang.String,com.android.tools.r8.DiagnosticsHandler):86:92 -> a",
+      "    8:9:com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer getMappingSupplier(java.lang.String,com.android.tools.r8.DiagnosticsHandler):88:89 -> a",
+      "    10:12:com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer getMappingSupplier(java.lang.String,com.android.tools.r8.DiagnosticsHandler):88:90 -> a",
+      "    13:13:java.lang.String lambda$getMappingSupplier$0(java.nio.file.Path):92:92 -> a",
+      "    14:14:void lambda$run$1(java.util.List):135:135 -> a",
+      "    15:15:void lambda$main$2(java.lang.String[]):144:144 -> a",
+      "    1:1:void run(java.lang.String[]):126:126 -> b",
+      "    2:22:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):43:63 -> b",
+      "    2:22:void run(java.lang.String[]):127 -> b",
+      "    23:23:java.util.List getStackTraceFromFile(java.lang.String,com.android.tools.r8.DiagnosticsHandler):98:98 -> b",
+      "    23:23:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):63 -> b",
+      "    23:23:void run(java.lang.String[]):127 -> b",
+      "    24:25:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):63:64 -> b",
+      "    24:25:void run(java.lang.String[]):127 -> b",
+      "    26:27:java.util.List getStackTraceFromFile(java.lang.String,com.android.tools.r8.DiagnosticsHandler):100:101 -> b",
+      "    26:27:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):63 -> b",
+      "    26:27:void run(java.lang.String[]):127 -> b",
+      "    28:30:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):67:69 -> b",
+      "    28:30:void run(java.lang.String[]):127 -> b",
+      "    31:35:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):67:71 -> b",
+      "    31:35:void run(java.lang.String[]):127 -> b",
+      "    36:39:java.util.List getStackTraceFromStandardInput():148:151 -> b",
+      "    36:39:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):79 -> b",
+      "    36:39:void run(java.lang.String[]):127 -> b",
+      "    40:40:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):79:79 -> b",
+      "    40:40:void run(java.lang.String[]):127 -> b",
+      "    41:47:void run(java.lang.String[]):130:136 -> b",
+      "    48:49:com.android.tools.r8.retrace.RetraceCommand$Builder parseArguments(java.lang.String[],com.android.tools.r8.DiagnosticsHandler):75:76 -> b",
+      "    48:49:void run(java.lang.String[]):127 -> b",
+      "    1:1:void main(java.lang.String[]):144:144 -> main",
+      "    2:10:void withMainProgramHandler(com.android.tools.r8.retrace.Retrace$MainAction):164:172 -> main",
+      "    2:10:void main(java.lang.String[]):144 -> main",
+      "    11:11:void withMainProgramHandler(com.android.tools.r8.retrace.Retrace$MainAction):167:167 -> main",
+      "    11:11:void main(java.lang.String[]):144 -> main",
+      "    1:9:void run(com.android.tools.r8.retrace.RetraceCommand):112:120 -> run",
+      "    10:12:void run(com.android.tools.r8.retrace.RetraceCommand):119:121 -> run",
+      "com.android.tools.r8.retrace.Retrace$1 -> com.android.tools.r8.retrace.Retrace$a:",
+      "    1:1:void <init>():126:126 -> <init>",
+      "com.android.tools.r8.retrace.Retrace$MainAction -> com.android.tools.r8.retrace.Retrace$b:",
+      "com.android.tools.r8.retrace.Retrace$RetraceAbortException -> com.android.tools.r8.retrace.Retrace$RetraceAbortException:",
+      "    1:1:void <init>():156:156 -> <init>",
+      "com.android.tools.r8.retrace.RetraceCommand -> com.android.tools.r8.retrace.RetraceCommand:",
+      "    com.android.tools.r8.DiagnosticsHandler diagnosticsHandler -> a",
+      "    java.util.function.Consumer retracedStackTraceConsumer -> d",
+      "    com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer proguardMapProducer -> b",
+      "    java.util.List stackTrace -> c",
+      "    boolean $assertionsDisabled -> e",
+      "    1:1:void <clinit>():13:13 -> <clinit>",
+      "    1:1:void <init>(boolean,com.android.tools.r8.DiagnosticsHandler,com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer,java.util.List,java.util.function.Consumer,com.android.tools.r8.retrace.RetraceCommand$1):13:13 -> <init>",
+      "    2:12:void <init>(boolean,com.android.tools.r8.DiagnosticsHandler,com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer,java.util.List,java.util.function.Consumer):26:36 -> <init>",
+      "    1:1:com.android.tools.r8.retrace.RetraceCommand$Builder builder(com.android.tools.r8.DiagnosticsHandler):45:45 -> a",
+      "com.android.tools.r8.retrace.RetraceCommand$1 -> com.android.tools.r8.retrace.a:",
+      "com.android.tools.r8.retrace.RetraceCommand$Builder -> com.android.tools.r8.retrace.RetraceCommand$a:",
+      "    com.android.tools.r8.DiagnosticsHandler diagnosticsHandler -> a",
+      "    java.util.function.Consumer retracedStackTraceConsumer -> d",
+      "    com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer proguardMapProducer -> b",
+      "    java.util.List stackTrace -> c",
+      "    1:1:void <init>(com.android.tools.r8.DiagnosticsHandler,com.android.tools.r8.retrace.RetraceCommand$1):53:53 -> <init>",
+      "    2:3:void <init>(com.android.tools.r8.DiagnosticsHandler):61:62 -> <init>",
+      "    1:1:com.android.tools.r8.retrace.RetraceCommand$Builder setProguardMapProducer(com.android.tools.r8.retrace.RetraceCommand$ProguardMapProducer):77:77 -> a",
+      "    2:2:com.android.tools.r8.retrace.RetraceCommand$Builder setStackTrace(java.util.List):88:88 -> a",
+      "    3:3:com.android.tools.r8.retrace.RetraceCommand$Builder setRetracedStackTraceConsumer(java.util.function.Consumer):98:98 -> a",
+      "    4:16:com.android.tools.r8.retrace.RetraceCommand build():103:115 -> a",
+      "    17:17:com.android.tools.r8.retrace.RetraceCommand build():113:113 -> a",
+      "    18:18:com.android.tools.r8.retrace.RetraceCommand build():110:110 -> a",
+      "    19:19:com.android.tools.r8.retrace.RetraceCommand build():107:107 -> a",
+      "    20:20:com.android.tools.r8.retrace.RetraceCommand build():104:104 -> a",
+      "com.android.tools.r8.retrace.RetraceCore -> com.android.tools.r8.retrace.f:",
+      "    java.util.List stackTrace -> b",
+      "    com.android.tools.r8.naming.ClassNameMapper classNameMapper -> a",
+      "    com.android.tools.r8.DiagnosticsHandler diagnosticsHandler -> c",
+      "    1:4:void <init>(com.android.tools.r8.naming.ClassNameMapper,java.util.List,com.android.tools.r8.DiagnosticsHandler):99:102 -> <init>",
+      "    1:3:com.android.tools.r8.retrace.RetraceCore$RetraceResult retrace():106:108 -> a",
+      "    4:7:void retraceLine(java.util.List,int,java.util.List):112:115 -> a",
+      "    8:8:com.android.tools.r8.retrace.RetraceCore$StackTraceLine parseLine(int,java.lang.String):503:503 -> a",
+      "    8:8:void retraceLine(java.util.List,int,java.util.List):115 -> a",
+      "    9:29:com.android.tools.r8.retrace.RetraceCore$ExceptionLine com.android.tools.r8.retrace.RetraceCore$ExceptionLine.tryParse(java.lang.String):191:211 -> a",
+      "    9:29:com.android.tools.r8.retrace.RetraceCore$StackTraceLine parseLine(int,java.lang.String):507 -> a",
+      "    9:29:void retraceLine(java.util.List,int,java.util.List):115 -> a",
+      "    30:40:com.android.tools.r8.retrace.RetraceCore$StackTraceLine com.android.tools.r8.retrace.RetraceCore$MoreLine.tryParse(java.lang.String):452:462 -> a",
+      "    30:40:com.android.tools.r8.retrace.RetraceCore$StackTraceLine parseLine(int,java.lang.String):511 -> a",
+      "    30:40:void retraceLine(java.util.List,int,java.util.List):115 -> a",
+      "    41:42:com.android.tools.r8.retrace.RetraceCore$StackTraceLine parseLine(int,java.lang.String):513:514 -> a",
+      "    41:42:void retraceLine(java.util.List,int,java.util.List):115 -> a",
+      "    43:46:com.android.tools.r8.retrace.RetraceCore$StackTraceLine parseLine(int,java.lang.String):513:516 -> a",
+      "    43:46:void retraceLine(java.util.List,int,java.util.List):115 -> a",
+      "    47:50:void retraceLine(java.util.List,int,java.util.List):116:119 -> a",
+      "    51:52:com.android.tools.r8.retrace.RetraceCore$StackTraceLine parseLine(int,java.lang.String):499:500 -> a",
+      "    51:52:void retraceLine(java.util.List,int,java.util.List):115 -> a",
+      "com.android.tools.r8.retrace.RetraceCore$AtLine -> com.android.tools.r8.retrace.b:",
+      "    int linePosition -> f",
+      "    boolean $assertionsDisabled -> g",
+      "    java.lang.String startingWhitespace -> a",
+      "    java.lang.String clazz -> c",
+      "    java.lang.String at -> b",
+      "    java.lang.String fileName -> e",
+      "    java.lang.String method -> d",
+      "    1:1:void <clinit>():243:243 -> <clinit>",
+      "    1:7:void <init>(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int):261:267 -> <init>",
+      "    boolean isAtLine() -> a",
+      "    1:1:java.lang.String access$000(com.android.tools.r8.retrace.RetraceCore$AtLine):243:243 -> a",
+      "    2:7:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):328:333 -> a",
+      "    8:22:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):331:345 -> a",
+      "    23:57:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):339:373 -> a",
+      "    58:67:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):367:376 -> a",
+      "    68:74:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):351:357 -> a",
+      "    75:75:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):351:351 -> a",
+      "    76:80:java.lang.String getClassSimpleName(java.lang.String):398:402 -> a",
+      "    1:1:java.lang.String access$100(com.android.tools.r8.retrace.RetraceCore$AtLine):243:243 -> b",
+      "    2:5:java.lang.String retracedFileName(java.lang.String):384:387 -> b",
+      "    6:11:java.lang.String retracedFileName(java.lang.String):385:390 -> b",
+      "    12:14:java.lang.String com.android.tools.r8.com.google.common.io.Files.getFileExtension(java.lang.String):792:794 -> b",
+      "    12:14:java.lang.String retracedFileName(java.lang.String):390 -> b",
+      "    15:18:java.lang.String retracedFileName(java.lang.String):391:394 -> b",
+      "    19:19:java.lang.Object com.android.tools.r8.com.google.common.base.Preconditions.checkNotNull(java.lang.Object):787:787 -> b",
+      "    19:19:java.lang.String com.android.tools.r8.com.google.common.io.Files.getFileExtension(java.lang.String):791 -> b",
+      "    19:19:java.lang.String retracedFileName(java.lang.String):390 -> b",
+      "    1:1:java.lang.String access$200(com.android.tools.r8.retrace.RetraceCore$AtLine):243:243 -> c",
+      "    2:51:com.android.tools.r8.retrace.RetraceCore$AtLine tryParse(java.lang.String):272:321 -> c",
+      "    1:1:int access$300(com.android.tools.r8.retrace.RetraceCore$AtLine):243:243 -> d",
+      "    1:15:java.lang.String toString():410:424 -> toString",
+      "com.android.tools.r8.retrace.RetraceCore$AtStackTraceLineComparator -> com.android.tools.r8.retrace.c:",
+      "    1:1:void <init>():53:53 -> <init>",
+      "    1:1:int compare(java.lang.Object,java.lang.Object):53:53 -> compare",
+      "    2:16:int compare(com.android.tools.r8.retrace.RetraceCore$StackTraceLine,com.android.tools.r8.retrace.RetraceCore$StackTraceLine):57:71 -> compare",
+      "    2:16:int compare(java.lang.Object,java.lang.Object):53 -> compare",
+      "com.android.tools.r8.retrace.RetraceCore$ExceptionLine -> com.android.tools.r8.retrace.d:",
+      "    java.lang.String initialWhiteSpace -> a",
+      "    java.lang.String exceptionClass -> c",
+      "    java.lang.String description -> b",
+      "    java.lang.String message -> d",
+      "    1:5:void <init>(java.lang.String,java.lang.String,java.lang.String,java.lang.String):183:187 -> <init>",
+      "    1:6:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):216:221 -> a",
+      "    1:1:java.lang.String toString():227:227 -> toString",
+      "com.android.tools.r8.retrace.RetraceCore$MoreLine -> com.android.tools.r8.retrace.e:",
+      "    java.lang.String line -> a",
+      "    1:2:void <init>(java.lang.String):445:446 -> <init>",
+      "    1:1:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):470:470 -> a",
+      "    1:1:java.lang.String toString():475:475 -> toString",
+      "com.android.tools.r8.retrace.RetraceCore$RetraceResult -> com.android.tools.r8.retrace.f$a:",
+      "    java.util.List nodes -> a",
+      "    1:2:void <init>(java.util.List):79:80 -> <init>",
+      "    1:3:java.util.List toListOfStrings():84:86 -> a",
+      "com.android.tools.r8.retrace.RetraceCore$StackTraceLine -> com.android.tools.r8.retrace.g:",
+      "    1:1:void <init>():122:122 -> <init>",
+      "    boolean isAtLine() -> a",
+      "    java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper) -> a",
+      "    1:1:int firstNonWhiteSpaceCharacterFromIndex(java.lang.String,int):126:126 -> a",
+      "    2:2:int firstCharFromIndex(java.lang.String,int,char):130:130 -> a",
+      "    3:3:boolean lambda$firstCharFromIndex$0(char,java.lang.Character):130:130 -> a",
+      "    4:9:int firstFromIndex(java.lang.String,int,java.util.function.Predicate):134:139 -> a",
+      "com.android.tools.r8.retrace.RetraceCore$StackTraceNode -> com.android.tools.r8.retrace.h:",
+      "    java.util.List lines -> a",
+      "    boolean $assertionsDisabled -> b",
+      "    1:1:void <clinit>():24:24 -> <clinit>",
+      "    1:4:void <init>(java.util.List):28:31 -> <init>",
+      "    1:14:java.lang.String toString():36:49 -> toString",
+      "com.android.tools.r8.retrace.RetraceCore$UnknownLine -> com.android.tools.r8.retrace.i:",
+      "    java.lang.String line -> a",
+      "    1:2:void <init>(java.lang.String):482:483 -> <init>",
+      "    1:1:java.util.List retrace(com.android.tools.r8.naming.ClassNameMapper):488:488 -> a",
+      "    1:1:java.lang.String toString():493:493 -> toString",
+      "com.android.tools.r8.retrace.RetraceInvalidStackTraceLineDiagnostics -> com.android.tools.r8.retrace.RetraceInvalidStackTraceLineDiagnostics:",
+      "    java.lang.String message -> b",
+      "    int lineNumber -> a",
+      "    1:3:void <init>(int,java.lang.String):23:25 -> <init>",
+      "    1:1:com.android.tools.r8.retrace.RetraceInvalidStackTraceLineDiagnostics createNull(int):44:44 -> createNull",
+      "    1:2:com.android.tools.r8.retrace.RetraceInvalidStackTraceLineDiagnostics createParse(int,java.lang.String):48:49 -> createParse",
+      "    1:1:java.lang.String getDiagnosticMessage():40:40 -> getDiagnosticMessage",
+      "    1:1:com.android.tools.r8.origin.Origin getOrigin():30:30 -> getOrigin",
+      "    1:1:com.android.tools.r8.position.Position getPosition():35:35 -> getPosition",
+      ""
+    ],
+    "input": [
+      "java.lang.AssertionError",
+      "        at com.android.tools.r8.retrace.h.<init>(:4)",
+      "        at com.android.tools.r8.retrace.f.a(:48)",
+      "        at com.android.tools.r8.retrace.f.a(:2)",
+      "        at com.android.tools.r8.retrace.Retrace.run(:5)",
+      "        at com.android.tools.r8.retrace.RetraceTests.testNullLineTrace(RetraceTests.java:73)"
+    ],
+    "expected": [
+      "java.lang.AssertionError",
+      "        at com.android.tools.r8.retrace.RetraceCore$StackTraceNode.<init>(RetraceCore.java:31)",
+      "        at com.android.tools.r8.retrace.RetraceCore.retraceLine(RetraceCore.java:117)",
+      "        at com.android.tools.r8.retrace.RetraceCore.retrace(RetraceCore.java:107)",
+      "        at com.android.tools.r8.retrace.Retrace.run(Retrace.java:116)",
+      "        at com.android.tools.r8.retrace.RetraceTests.testNullLineTrace(RetraceTests.java:73)"
+    ],
+    "verbose": [
+      "java.lang.AssertionError",
+      "        at com.android.tools.r8.retrace.RetraceCore$StackTraceNode.void <init>(java.util.List)(RetraceCore.java:31)",
+      "        at com.android.tools.r8.retrace.RetraceCore.void retraceLine(java.util.List,int,java.util.List)(RetraceCore.java:117)",
+      "        at com.android.tools.r8.retrace.RetraceCore.com.android.tools.r8.retrace.RetraceCore$RetraceResult retrace()(RetraceCore.java:107)",
+      "        at com.android.tools.r8.retrace.Retrace.void run(com.android.tools.r8.retrace.RetraceCommand)(Retrace.java:116)",
+      "        at com.android.tools.r8.retrace.RetraceTests.testNullLineTrace(RetraceTests.java:73)"
+    ]
+  },
+  "SingleLineNoLineNumberStackTrace": {
+    "year": 2021,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> foo.a:",
+      "    0:0:void method1(java.lang.String):42:42 -> a",
+      "    0:0:void main(java.lang.String[]):28 -> a",
+      "    0:0:void method2(java.lang.String):42:44 -> b",
+      "    0:0:void main2(java.lang.String[]):29 -> b",
+      "    void method3(java.lang.String):72:72 -> c",
+      "    void main3(java.lang.String[]):30 -> c",
+      "    void main4(java.lang.String[]):153 -> d",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat foo.a.a(Unknown Source)",
+      "\tat foo.a.b(Unknown Source)",
+      "\tat foo.a.c(Unknown Source)",
+      "\tat foo.a.d(Unknown Source)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.method1(Main.java:42)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:28)",
+      "\tat com.android.tools.r8.naming.retrace.Main.method2(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main2(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main3(Main.java)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.method3(Main.java)",
+      "\tat com.android.tools.r8.naming.retrace.Main.main4(Main.java:153)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method1(java.lang.String)(Main.java:42)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:28)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void method2(java.lang.String)(Main.java:42)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void method2(java.lang.String)(Main.java:43)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void method2(java.lang.String)(Main.java:44)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main2(java.lang.String[])(Main.java:29)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main3(java.lang.String[])(Main.java:30)",
+      "\t<OR> at com.android.tools.r8.naming.retrace.Main.void method3(java.lang.String)(Main.java:72)",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main4(java.lang.String[])(Main.java:153)"
+    ]
+  },
+  "SourceFileNameSynthesizeStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "android.support.v7.widget.ActionMenuView -> mapping:",
+      "  21:21:void invokeItem():624 -> a",
+      "android.support.v7.widget.ActionMenuViewKt -> mappingKotlin:",
+      "  21:21:void invokeItem():624 -> b"
+    ],
+    "input": [
+      "\tat mapping.a(AW779999992:21)",
+      "\tat noMappingKt.noMapping(AW779999992:21)",
+      "\tat mappingKotlin.b(AW779999992:21)"
+    ],
+    "expected": [
+      "\tat android.support.v7.widget.ActionMenuView.invokeItem(ActionMenuView.java:624)",
+      "\tat noMappingKt.noMapping(AW779999992:21)",
+      "\tat android.support.v7.widget.ActionMenuViewKt.invokeItem(ActionMenuView.kt:624)"
+    ],
+    "verbose": [
+      "\tat android.support.v7.widget.ActionMenuView.void invokeItem()(ActionMenuView.java:624)",
+      "\tat noMappingKt.noMapping(AW779999992:21)",
+      "\tat android.support.v7.widget.ActionMenuViewKt.void invokeItem()(ActionMenuView.kt:624)"
+    ]
+  },
+  "SourceFileWithNumberAndEmptyStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.R8 -> com.android.tools.r8.R8:",
+      "  34:34:void com.android.tools.r8.utils.ExceptionUtils.withR8CompilationHandler(com.android.tools.r8.utils.Reporter,com.android.tools.r8.utils.ExceptionUtils$CompileAction):59:59 -> a",
+      "  34:34:void runForTesting(com.android.tools.r8.utils.AndroidApp,com.android.tools.r8.utils.InternalOptions):261 -> a",
+      ""
+    ],
+    "input": [
+      "  at com.android.tools.r8.R8.a(R.java:34)",
+      "  at com.android.tools.r8.R8.a(:34)"
+    ],
+    "expected": [
+      "  at com.android.tools.r8.utils.ExceptionUtils.withR8CompilationHandler(ExceptionUtils.java:59)",
+      "  at com.android.tools.r8.R8.runForTesting(R8.java:261)",
+      "  at com.android.tools.r8.utils.ExceptionUtils.withR8CompilationHandler(ExceptionUtils.java:59)",
+      "  at com.android.tools.r8.R8.runForTesting(R8.java:261)"
+    ],
+    "verbose": [
+      "  at com.android.tools.r8.utils.ExceptionUtils.void withR8CompilationHandler(com.android.tools.r8.utils.Reporter,com.android.tools.r8.utils.ExceptionUtils$CompileAction)(ExceptionUtils.java:59)",
+      "  at com.android.tools.r8.R8.void runForTesting(com.android.tools.r8.utils.AndroidApp,com.android.tools.r8.utils.InternalOptions)(R8.java:261)",
+      "  at com.android.tools.r8.utils.ExceptionUtils.void withR8CompilationHandler(com.android.tools.r8.utils.Reporter,com.android.tools.r8.utils.ExceptionUtils$CompileAction)(ExceptionUtils.java:59)",
+      "  at com.android.tools.r8.R8.void runForTesting(com.android.tools.r8.utils.AndroidApp,com.android.tools.r8.utils.InternalOptions)(R8.java:261)"
+    ]
+  },
+  "SuppressedStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "foo.bar.baz -> a.b.c:"
+    ],
+    "input": [
+      "a.b.c: Problem when compiling program",
+      "    at r8.main(App:800)",
+      "Suppressed: a.b.c: You have to write the program first",
+      "    at r8.retrace(App:184)",
+      "    ... 7 more"
+    ],
+    "expected": [
+      "foo.bar.baz: Problem when compiling program",
+      "    at r8.main(App:800)",
+      "Suppressed: foo.bar.baz: You have to write the program first",
+      "    at r8.retrace(App:184)",
+      "    ... 7 more"
+    ]
+  },
+  "SyntheticLambdaMethodStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "# {'id':'com.android.tools.r8.mapping','version':'1.0'}",
+      "example.Main -> example.Main:",
+      "  1:1:void main(java.lang.String[]):123 -> main",
+      "example.Foo -> a.a:",
+      "  5:5:void lambda$main$0():225 -> a",
+      "  3:3:void runIt():218 -> b",
+      "  2:2:void main():223 -> c",
+      "example.Foo$$ExternalSyntheticLambda0 -> a.b:",
+      "  void run(example.Foo) -> a",
+      "    # {'id':'com.android.tools.r8.synthesized'}",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at a.a.a(a.java:5)",
+      "  at a.b.a(Unknown Source)",
+      "  at a.a.b(a.java:3)",
+      "  at a.a.c(a.java:2)",
+      "  at example.Main.main(Main.java:1)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at example.Foo.lambda$main$0(Foo.java:225)",
+      "  at example.Foo.runIt(Foo.java:218)",
+      "  at example.Foo.main(Foo.java:223)",
+      "  at example.Main.main(Main.java:123)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at example.Foo.void lambda$main$0()(Foo.java:225)",
+      "  at example.Foo.void runIt()(Foo.java:218)",
+      "  at example.Foo.void main()(Foo.java:223)",
+      "  at example.Main.void main(java.lang.String[])(Main.java:123)"
+    ]
+  },
+  "SyntheticLambdaMethodWithInliningStackTrace": {
+    "year": 2019,
+    "mapping": [
+      "# {'id':'com.android.tools.r8.mapping','version':'1.0'}",
+      "example.Main -> example.Main:",
+      "  1:1:void main(java.lang.String[]):123 -> main",
+      "example.Foo -> a.a:",
+      "  3:3:void runIt():218 -> b",
+      "  2:2:void main():223 -> c",
+      "example.Foo$$ExternalSyntheticLambda0 -> a.b:",
+      "  4:4:void example.Foo.lambda$main$0():225 -> a",
+      "  4:4:void run(example.Foo):0 -> a",
+      "    # {'id':'com.android.tools.r8.synthesized'}",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at a.b.a(Unknown Source:4)",
+      "  at a.a.b(a.java:3)",
+      "  at a.a.c(a.java:2)",
+      "  at example.Main.main(Main.java:1)"
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at example.Foo.lambda$main$0(Foo.java:225)",
+      "  at example.Foo.runIt(Foo.java:218)",
+      "  at example.Foo.main(Foo.java:223)",
+      "  at example.Main.main(Main.java:123)"
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "  at example.Foo.void lambda$main$0()(Foo.java:225)",
+      "  at example.Foo.void runIt()(Foo.java:218)",
+      "  at example.Foo.void main()(Foo.java:223)",
+      "  at example.Main.void main(java.lang.String[])(Main.java:123)"
+    ]
+  },
+  "TrailingWhitespaceStackTrace": {
+    "year": 2022,
+    "mapping": [
+      "com.android.tools.r8.naming.retrace.Main -> a.b:",
+      "    1:1:void main(java.lang.String[]):7:7 -> main",
+      ""
+    ],
+    "input": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat a.b.main(Main.dummy:1) "
+    ],
+    "expected": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.main(Main.java:7) "
+    ],
+    "verbose": [
+      "Exception in thread \"main\" java.lang.NullPointerException",
+      "\tat com.android.tools.r8.naming.retrace.Main.void main(java.lang.String[])(Main.java:7) "
+    ]
+  },
+  "UnicodeInFileNameStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "some.Class -> a:",
+      "# {\"id\":\"sourceFile\",\"fileName\":\"Class.kt\"}",
+      "    1:3:int strawberry(int):99:101 -> s",
+      "    4:5:int mango(float):121:122 -> s",
+      ""
+    ],
+    "input": [
+      "  at a.s(Blåbærgrød.jàvà:1)"
+    ],
+    "expected": [
+      "  at some.Class.strawberry(Class.kt:99)"
+    ],
+    "verbose": [
+      "  at some.Class.int strawberry(int)(Class.kt:99)"
+    ]
+  },
+  "UnknownSourceStackTrace": {
+    "year": 2020,
+    "mapping": [
+      "com.android.tools.r8.R8 -> a.a:",
+      "  void foo(int) -> a",
+      "  void bar(int, int) -> a",
+      ""
+    ],
+    "input": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at a.a.a(Unknown Source)",
+      "    at a.a.a(Unknown Source)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at a.a.a(Unknown Source)",
+      "    ... 42 more"
+    ],
+    "expected": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.bar(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java)",
+      "    at com.android.tools.r8.R8.bar(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.bar(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.foo(R8.java)",
+      "    ... 42 more"
+    ],
+    "verbose": [
+      "com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java)",
+      "    at com.android.tools.r8.R8.main(Unknown Source)",
+      "Caused by: com.android.tools.r8.CompilationException: foo[parens](Source:3)",
+      "    at com.android.tools.r8.R8.void bar(int,int)(R8.java)",
+      "    <OR> at com.android.tools.r8.R8.void foo(int)(R8.java)",
+      "    ... 42 more"
+    ]
+  },
+  "VerboseUnknownStackTrace": {
+    "year": 2020,
+    "mapping": [
+      ""
+    ],
+    "input": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)"
+    ],
+    "expected": [
+      "java.lang.IndexOutOfBoundsException",
+      "\tat java.util.ArrayList.get(ArrayList.java:411)"
+    ]
+  }
+}

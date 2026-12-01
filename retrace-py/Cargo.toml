@@ -1,0 +1,15 @@
+[package]
+name = "retrace-py"
+version = "0.1.0"
+edition = "2021"
+description = "Python bindings for rs_retrace"
+license = "MPL-2.0"
+publish = false
+
+[lib]
+name = "rs_retrace_py"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+rs_retrace = { path = ".." }
