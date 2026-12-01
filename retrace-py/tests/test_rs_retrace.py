@@ -3,6 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 from concurrent.futures import ThreadPoolExecutor
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -131,5 +132,5 @@ def test_shares_a_retracer_between_threads(retracer: rs_retrace.Retracer) -> Non
     assert results == [RETRACED] * 64
 
 
-def test_exposes_the_version() -> None:
-    assert rs_retrace.__version__ == "0.1.0"
+def test_exposes_the_installed_version() -> None:
+    assert rs_retrace.__version__ == version("rs-retrace")

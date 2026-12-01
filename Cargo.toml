@@ -3,7 +3,7 @@ members = ["retrace-cli", "retrace-py"]
 
 [package]
 name = "rs_retrace"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2021"
 description = "Retrace R8 and ProGuard mappings in Rust"
 license = "MPL-2.0"

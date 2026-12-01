@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "retrace-cli"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "clap",
  "rs_retrace",
@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "retrace-py"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "pyo3",
  "rs_retrace",
@@ -254,7 +254,7 @@ dependencies = [
 
 [[package]]
 name = "rs_retrace"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "hashbrown",
  "memchr",
