@@ -1,17 +1,21 @@
-# Builds, tests, and publishes the rs-retrace Python package.
+# Tests and publishes the rs_retrace and retrace-cli crates and the rs-retrace
+# Python package.
 #
-# The extension uses the stable ABI (abi3) for Python 3.10 and later, so each
-# platform needs one wheel. Each wheel is tested on Python 3.10 to 3.15.
+# The Python extension uses the stable ABI (abi3) for Python 3.10 and later, so
+# each platform needs one wheel. Each wheel is tested on Python 3.10 to 3.15.
 #
-# Pushing a `v<version>` tag publishes to PyPI. Running the workflow
-# manually publishes to TestPyPI. Both use PyPI trusted publishing, so no
-# token is stored in the repository.
+# Pushing a `v<version>` tag publishes the crates to crates.io and the wheels
+# to PyPI. Running the workflow manually publishes the wheels to TestPyPI.
+# Publishing uses trusted publishing, so no token is stored in the repository.
+# crates.io requires an API token for the first version of a new crate: store
+# it as the CARGO_REGISTRY_TOKEN secret of the release environment for that
+# release, then delete it.
 #
 # Actions are pinned to commit hashes, which Dependabot keeps up to date.
 # Builds use no shared cache, so a cache written by another run cannot
 # change the published wheels.
 
-name: Python package
+name: Release
 
 on:
   push:
@@ -30,6 +34,24 @@ env:
   MANIFEST: retrace-py/Cargo.toml
 
 jobs:
+  rust:
+    name: Rust tests
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The Python bindings are tested with each wheel below.
+      - run: cargo test --workspace --exclude retrace-py --locked
+
   linux:
     name: Wheel (${{ matrix.libc }} ${{ matrix.target }})
     runs-on: ${{ matrix.runner }}
@@ -226,12 +248,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("retrace-py/Cargo.toml", "rb"))["package"]["version"])')
-          if [ "$TAG" != "v$version" ]; then
-            echo "::error::Tag $TAG does not match retrace-py version $version (expected v$version)"
-            exit 1
-          fi
+        run: python3 .github/scripts/release.py check-tag "$TAG"
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: wheels-*
@@ -240,3 +257,51 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: ${{ !startsWith(github.ref, 'refs/tags/') && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+
+  crates:
+    name: Publish to crates.io
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [rust, sdist, test, test-musllinux]
+    runs-on: ubuntu-24.04
+    # The trusted publisher of each crate names this workflow, release.yml,
+    # and this environment.
+    environment:
+      name: release
+      url: https://crates.io/crates/rs_retrace
+    permissions:
+      id-token: write # Trusted publishing to crates.io.
+    env:
+      # Only set for the first release of a new crate.
+      HAS_API_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the crate versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 .github/scripts/release.py check-tag "$TAG"
+      # Skipping published versions lets a failed release be run again.
+      - name: List the crates to publish
+        id: crates
+        run: echo "packages=$(python3 .github/scripts/release.py unpublished rs_retrace retrace-cli)" >> "$GITHUB_OUTPUT"
+      - name: Install Rust
+        if: steps.crates.outputs.packages != ''
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Get a crates.io token by trusted publishing
+        id: auth
+        if: steps.crates.outputs.packages != '' && env.HAS_API_TOKEN != 'true'
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      # Cargo publishes rs_retrace before retrace-cli, which depends on it.
+      - name: Publish
+        if: steps.crates.outputs.packages != ''
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
+          PACKAGES: ${{ steps.crates.outputs.packages }}
+        shell: bash
+        run: |
+          # PACKAGES holds several `-p <crate>` arguments.
+          read -ra packages <<< "$PACKAGES"
+          cargo publish --locked "${packages[@]}"

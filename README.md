@@ -64,6 +64,23 @@ reports the median of seven runs and throughput. It generates the same
 inputs on every run, prepares them outside the timed sections, and uses no
 timing thresholds. Compare results on the same machine and toolchain.
 
+## Releasing
+
+The three packages share one version. To release `X.Y.Z`, set it in
+`Cargo.toml`, `retrace-cli/Cargo.toml`, and `retrace-py/Cargo.toml`, commit,
+and push a `vX.Y.Z` tag. The [release workflow](.github/workflows/release.yml)
+runs the Rust and Python tests, then publishes `rs_retrace` and `retrace-cli`
+to crates.io and `rs-retrace` to PyPI. It checks that the tag matches the
+versions and skips crates that are already published, so a failed release can
+be run again.
+
+Publishing uses trusted publishing from the `release` GitHub environment, so
+no token is stored. crates.io requires an API token for the first version of a
+new crate. For the first release, store a token with the `publish-new` scope
+as the `CARGO_REGISTRY_TOKEN` secret of the `release` environment. Afterwards,
+add a trusted publisher for this repository, `release.yml`, and `release` in
+the settings of each crate on crates.io, then delete the secret.
+
 ## License
 
 This project is licensed under the [Mozilla Public License 2.0](LICENSE).
