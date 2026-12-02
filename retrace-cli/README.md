@@ -22,6 +22,11 @@ or `Error:` go to standard error.
 - `--verbose`: include original return and parameter types.
 - `--quiet`: do not print the waiting message when reading standard input.
 - `--info`: accepted for compatibility with R8.
+- `--trace-classes-only`: load method and field mappings only for the classes
+  in the stack trace. With a large mapping, this uses much less memory and
+  time, and the output is the same. Indented member lines of other classes are
+  not checked for errors, but class headers still are. This option is not in
+  R8's `retrace`.
 - `-v`, `--version` and `-h`, `--help`.
 
 R8's single-dash spellings, such as `-verbose`, also work. The `--regex`,

@@ -60,14 +60,7 @@ impl Retracer {
         let mut alternatives = Alternatives::default();
         let mut output = String::with_capacity(trace.len() + trace.len() / 2);
         let mut last_ending = "\n";
-        for input in trace.split_inclusive('\n') {
-            let (line, ending) = if let Some(line) = input.strip_suffix("\r\n") {
-                (line, "\r\n")
-            } else if let Some(line) = input.strip_suffix('\n') {
-                (line, "\n")
-            } else {
-                (input, "")
-            };
+        for (line, ending) in trace_lines(trace) {
             let separator = if ending.is_empty() {
                 last_ending
             } else {
@@ -204,6 +197,25 @@ impl Retracer {
         // Other lines leave the context unchanged, as in R8.
         lines.next_line().push_str(line);
     }
+}
+
+/// Splits a text stack trace into lines and their `\r\n`, `\n`, or empty
+/// endings, as `retrace_stack_trace` reads it.
+pub(crate) fn trace_lines(trace: &str) -> impl Iterator<Item = (&str, &str)> {
+    trace.split_inclusive('\n').map(|input| {
+        if let Some(line) = input.strip_suffix("\r\n") {
+            (line, "\r\n")
+        } else if let Some(line) = input.strip_suffix('\n') {
+            (line, "\n")
+        } else {
+            (input, "")
+        }
+    })
+}
+
+/// The residual class of a frame line, as `retrace_line` parses it.
+pub(crate) fn frame_class(line: &str) -> Option<&str> {
+    ParsedFrame::parse(line).map(|parsed| parsed.frame.class)
 }
 
 struct ParsedFrame<'a> {

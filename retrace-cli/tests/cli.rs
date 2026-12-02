@@ -124,6 +124,25 @@ fn reports_mapping_warnings_and_errors() {
 }
 
 #[test]
+fn loads_only_the_trace_classes_on_request() {
+    let mapping = file(
+        "filtered.mapping.txt",
+        "a.B -> c:\n    1:1:void run():7:7 -> d\nx.Y -> z:\n    not a valid member -> b\n",
+    );
+    let input = "\tat c.d(SourceFile:1)\n";
+    let output = retrace(&["--quiet", mapping.to_str().unwrap()], Some(input));
+    assert_eq!(output.status.code(), Some(1));
+
+    // The invalid member belongs to a class that the trace does not use.
+    let output = retrace(
+        &["-quiet", "-trace-classes-only", mapping.to_str().unwrap()],
+        Some(input),
+    );
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert_eq!(text(&output.stdout), "\tat a.B.run(B.java:7)\n");
+}
+
+#[test]
 fn prints_the_version() {
     for flag in ["-v", "--version"] {
         let output = retrace(&[flag], None);

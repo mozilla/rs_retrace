@@ -29,6 +29,18 @@ between threads.
   objects and accept an optional obfuscated JVM descriptor.
 - `warnings` lists non-fatal mapping problems as `(line, message)` pairs.
 
+To retrace a single trace with a large mapping, load only the classes the
+trace uses. Only these classes keep their method and field mappings. This uses
+much less memory and time. Indented member lines of other classes are not
+checked for errors, but class headers still are:
+
+```python
+classes = rs_retrace.trace_classes(trace)
+retracer = rs_retrace.Retracer(Path("mapping.txt"), classes=classes)
+# Or, in one call:
+rs_retrace.retrace(Path("mapping.txt"), trace, trace_classes_only=True)
+```
+
 Parse errors raise `rs_retrace.MappingError`, a `ValueError`. Missing or
 unreadable files raise `OSError` subclasses such as `FileNotFoundError`.
 Invalid UTF-8 raises `UnicodeDecodeError`.

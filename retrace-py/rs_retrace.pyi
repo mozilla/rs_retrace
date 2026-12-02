@@ -5,6 +5,7 @@
 """Retrace R8 and ProGuard obfuscated JVM and Android stack traces."""
 
 import os
+from collections.abc import Iterable
 from typing import TypeAlias, final
 
 __version__: str
@@ -50,11 +51,21 @@ class Retracer:
     ``mapping`` is the mapping content as ``str``, UTF-8 ``bytes``, or
     ``bytearray``, or a path as ``os.PathLike``. Use ``Retracer.from_path`` to
     pass a path as ``str``.
+
+    ``classes`` is an optional iterable of obfuscated class names, such as the
+    result of ``trace_classes``. Only these classes keep their method and
+    field mappings, which uses much less memory and time with a large mapping.
+    Every class keeps its original name and source file. Indented member lines
+    of other classes are not checked for errors, but class headers still are.
     """
 
-    def __new__(cls, mapping: _Source) -> Retracer: ...
+    def __new__(
+        cls, mapping: _Source, *, classes: Iterable[str] | None = None
+    ) -> Retracer: ...
     @staticmethod
-    def from_path(path: str | os.PathLike[str]) -> Retracer:
+    def from_path(
+        path: str | os.PathLike[str], *, classes: Iterable[str] | None = None
+    ) -> Retracer:
         """Parses the mapping file at ``path``."""
     @property
     def warnings(self) -> list[tuple[int, str]]:
@@ -76,5 +87,20 @@ class Retracer:
     ) -> list[Field]:
         """Returns the original fields for an obfuscated class and field name."""
 
-def retrace(mapping: _Source, trace: _Source, *, verbose: bool = False) -> str:
-    """Retraces ``trace`` with ``mapping`` once."""
+def retrace(
+    mapping: _Source,
+    trace: _Source,
+    *,
+    verbose: bool = False,
+    trace_classes_only: bool = False,
+) -> str:
+    """Retraces ``trace`` with ``mapping`` once.
+
+    With ``trace_classes_only=True``, only the classes in ``trace`` keep their
+    method and field mappings. This uses much less memory and time with a
+    large mapping, but the member lines of other classes are not checked for
+    errors.
+    """
+
+def trace_classes(trace: _Source) -> set[str]:
+    """Returns the obfuscated classes of the frames in ``trace``."""

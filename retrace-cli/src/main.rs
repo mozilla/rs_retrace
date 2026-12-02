@@ -19,7 +19,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{ArgAction, Parser};
-use rs_retrace::{RetraceContext, RetraceOptions, Retracer};
+use rs_retrace::{ClassFilter, RetraceContext, RetraceOptions, Retracer};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -48,6 +48,12 @@ struct Cli {
     /// Silence ordinary messages printed to stdout.
     #[arg(long)]
     quiet: bool,
+
+    /// Load method and field mappings only for the classes in the stack
+    /// trace. This uses much less memory and time with a large mapping, but
+    /// the member lines of other classes are not checked for errors.
+    #[arg(long)]
+    trace_classes_only: bool,
 
     /// Print version.
     #[arg(short = 'v', long, action = ArgAction::Version)]
@@ -129,8 +135,17 @@ fn run(cli: &Cli) -> Result<(), String> {
         }
     };
 
-    let retracer = Retracer::from_path(&cli.mapping)
-        .map_err(|error| format!("{}: {error}", cli.mapping.display()))?;
+    let lines = split_lines(&input, from_stdin);
+    let retracer = if cli.trace_classes_only {
+        let mut filter = ClassFilter::new();
+        for line in &lines {
+            filter.add_line(line);
+        }
+        Retracer::from_path_with_filter(&cli.mapping, &filter)
+    } else {
+        Retracer::from_path(&cli.mapping)
+    }
+    .map_err(|error| format!("{}: {error}", cli.mapping.display()))?;
     for warning in retracer.warnings() {
         eprintln!(
             "Warning: mapping line {}: {}",
@@ -143,7 +158,7 @@ fn run(cli: &Cli) -> Result<(), String> {
     };
     let mut context = RetraceContext::default();
     let mut output = BufWriter::new(io::stdout().lock());
-    let written = split_lines(&input, from_stdin)
+    let written = lines
         .into_iter()
         .try_for_each(|line| {
             retracer

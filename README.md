@@ -15,6 +15,13 @@ buffered reader and indexed in memory. Names and method signatures are stored
 once, and line mappings share contiguous frame storage. Ordered line ranges
 use binary search for larger methods.
 
+To retrace a single trace with a large mapping, build a `ClassFilter` from
+the trace and load the mapping with `Retracer::from_path_with_filter`. Only
+the classes in the trace keep their method and field mappings, which uses much
+less memory and time. Every class keeps its original name and source file.
+Indented member lines of other classes are not checked for errors, but class
+headers still are.
+
 - `retrace_stack_trace` restores text traces, including inlined frames and
   ambiguous alternatives. `RetraceOptions` enables verbose method signatures.
 - `retrace_frame` returns the alternatives as separate frame sequences. Use a
@@ -45,7 +52,9 @@ Without a stack-trace file, the trace is read from standard input. The output
 matches R8's: one line per retraced line, `\n` line endings, and diagnostics
 prefixed with `Warning:` or `Error:` on standard error. The `--verbose`,
 `--quiet`, `--info`, `--version` (`-v`), and `--help` (`-h`) options are
-supported, as are R8's single-dash spellings such as `-verbose`. The
+supported, as are R8's single-dash spellings such as `-verbose`.
+`--trace-classes-only` loads method and field mappings only for the classes in
+the stack trace, which is much faster and lighter with a large mapping. The
 `--regex`, `--partition-map`, and `--verify-mapping-file-hash` options are
 rejected because the library does not implement them.
 
@@ -58,8 +67,8 @@ text, UTF-8 bytes, or paths. See [retrace-py/README.md](retrace-py/README.md).
 ## Performance benchmarks
 
 Run `cargo bench --locked --offline --bench performance` to measure mapping
-load and indexing, text retracing with mixed frame types, and structured
-frame lookups in a large method. The harness warms up each workload and
+load and indexing, a load that keeps only one trace's classes, text retracing
+with mixed frame types, and structured frame lookups in a large method. The harness warms up each workload and
 reports the median of seven runs and throughput. It generates the same
 inputs on every run, prepares them outside the timed sections, and uses no
 timing thresholds. Compare results on the same machine and toolchain.

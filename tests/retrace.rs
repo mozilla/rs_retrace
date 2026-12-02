@@ -4,12 +4,20 @@
 
 use std::fmt::Write;
 
-use rs_retrace::{Frame, MappingError, RetraceContext, RetraceOptions, Retracer};
+use rs_retrace::{ClassFilter, Frame, MappingError, RetraceContext, RetraceOptions, Retracer};
 
 fn load(mapping: &str) -> Retracer {
     let retracer = Retracer::from_reader(mapping.as_bytes()).unwrap();
     assert!(retracer.warnings().is_empty(), "{:?}", retracer.warnings());
     retracer
+}
+
+fn assert_syntax_error(result: Result<Retracer, MappingError>, line: usize) {
+    let error = result.unwrap_err();
+    assert!(
+        matches!(error, MappingError::Syntax { line: actual, .. } if actual == line),
+        "expected syntax error on line {line}, got {error}"
+    );
 }
 
 #[test]
@@ -306,8 +314,10 @@ example.Job -> a:
 
 #[test]
 fn diagnoses_invalid_mapping_rows_and_future_mapping_versions() {
-    let error = Retracer::from_mapping("example.Job -> a:\n    broken mapping\n").unwrap_err();
-    assert!(matches!(error, MappingError::Syntax { line: 2, .. }));
+    assert_syntax_error(
+        Retracer::from_mapping("example.Job -> a:\n    broken mapping\n"),
+        2,
+    );
     let future = Retracer::from_mapping(
         "# {id: 'com.android.tools.r8.mapping', version: '9.0'}\nexample.Job -> a:\n",
     )
@@ -451,4 +461,128 @@ fn normalizes_lenient_metadata_without_touching_quoted_content() {
         retracer.source_file("example.Job"),
         Some("O'Reilly \"v2\"\\Job.kt")
     );
+}
+
+#[test]
+fn filtered_mapping_keeps_the_trace_classes_and_every_source_file() {
+    let mapping = r#"com.example.Main -> a:
+    # {"id":"sourceFile","fileName":"Main.kt"}
+    5:5:void com.example.Operations.calculate():110:110 -> b
+    5:5:void run():42 -> b
+com.example.Operations -> c:
+    # {"id":"sourceFile","fileName":"Operations.kt"}
+    1:1:void calculate():110:110 -> a
+com.example.Failure -> d:
+"#;
+    let trace =
+        "d: failed\n    at a.b(SourceFile:5)\r\n    at java.lang.Thread.run(Thread.java:1)\n";
+    let filter = ClassFilter::from_stack_trace(trace);
+    let expected = concat!(
+        "com.example.Failure: failed\n",
+        "    at com.example.Operations.calculate(Operations.kt:110)\r\n",
+        "    at com.example.Main.run(Main.kt:42)\r\n",
+        "    at java.lang.Thread.run(Thread.java:1)\n",
+    );
+    for filtered in [
+        Retracer::from_mapping_with_filter(mapping, &filter).unwrap(),
+        Retracer::from_reader_with_filter(mapping.as_bytes(), &filter).unwrap(),
+    ] {
+        assert_eq!(filtered.retrace_stack_trace(trace), expected);
+        assert_eq!(filtered.retrace_class("c"), "com.example.Operations");
+        assert!(filtered.retrace_method("c", "a").is_empty());
+    }
+}
+
+#[test]
+fn filtered_mapping_still_requires_a_class_before_members() {
+    let mapping = concat!(
+        "skipped.Class -> a:\n",
+        "# {\"id\":\"com.android.tools.r8.mapping\",\"version\":\"2.2\"}\n",
+        "    void run() -> b\n",
+    );
+    assert_syntax_error(
+        Retracer::from_mapping_with_filter(mapping, &ClassFilter::new()),
+        3,
+    );
+}
+
+#[test]
+fn filtered_mapping_skips_malformed_members() {
+    // The stray colon must not make the skipped method look like a class.
+    let mapping = concat!(
+        "unused.Class -> u:\n",
+        "    void noArrow() b\n",
+        "    void trailingColon() -> a:\n",
+        " com.example.Main -> a:\n",
+        "    1:1:void run():7:7 -> b\n",
+    );
+    let trace = "    at a.b(SourceFile:1)";
+    let mut filter = ClassFilter::from_stack_trace(trace);
+    let filtered = Retracer::from_mapping_with_filter(mapping, &filter).unwrap();
+    assert_eq!(
+        filtered.retrace_stack_trace(trace),
+        "    at com.example.Main.run(Main.java:7)"
+    );
+
+    filter.insert("u");
+    assert_syntax_error(Retracer::from_mapping_with_filter(mapping, &filter), 2);
+}
+
+#[test]
+fn filtered_mapping_reads_an_escaped_version_header() {
+    // The header enables synthesized metadata, which removes the outer frame.
+    let mapping = r#"unused.Class -> u:
+    void run() -> a
+# {"id":"com.android.tools.r8.m\u0061pping","version":"2.2"}
+com.example.Main -> a:
+    1:1:void com.example.Main.run():7:7 -> b
+    1:1:void com.example.Main.access$run():0:0 -> b
+    # {"id":"com.android.tools.r8.synthesized"}
+"#;
+    let trace = "    at a.b(SourceFile:1)";
+    let full = Retracer::from_mapping(mapping).unwrap();
+    let filtered =
+        Retracer::from_mapping_with_filter(mapping, &ClassFilter::from_stack_trace(trace)).unwrap();
+    let expected = "    at com.example.Main.run(Main.java:7)";
+    assert_eq!(full.retrace_stack_trace(trace), expected);
+    assert_eq!(filtered.retrace_stack_trace(trace), expected);
+}
+
+#[test]
+fn stack_trace_filter_splits_lines_like_retrace_stack_trace() {
+    // A final bare `\r` stays part of the line, which is then not a frame.
+    let trace = "    at a.b(SourceFile:1)\r\n    at c.d(SourceFile:1)\r";
+    let filter = ClassFilter::from_stack_trace(trace);
+    assert!(filter.contains("a"));
+    assert!(!filter.contains("c"));
+    let retracer = load("x.C -> c:\n    1:1:void d():5:5 -> d\n");
+    assert_eq!(retracer.retrace_stack_trace(trace), trace);
+}
+
+#[test]
+fn filtered_mapping_ignores_malformed_metadata_of_skipped_members() {
+    let mapping = r#"# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+unused.Class -> u:
+    int count -> a
+    # {"id":"com.android.tools.r8.residualsignature","signature":"\u0051
+    # {"id":"com.android.tools.r8.residualsignature","signature":"Q
+    void run() -> b
+    # {"id":"com.android.tools.r8.residualsignature","signature":"\u0051"}
+"#;
+    assert_eq!(Retracer::from_mapping(mapping).unwrap().warnings().len(), 3);
+    let filtered = Retracer::from_mapping_with_filter(mapping, &ClassFilter::new()).unwrap();
+    assert!(filtered.warnings().is_empty(), "{:?}", filtered.warnings());
+}
+
+#[test]
+fn filtered_mapping_still_rejects_malformed_class_headers() {
+    let filter = ["b"].into_iter().collect();
+    for header in [
+        "com.example. Other -> b:",
+        "com.example.Other b:",
+        "    com.example.Other -> b c:",
+    ] {
+        let mapping = format!("unused.Class -> u:\n{header}\n");
+        assert_syntax_error(Retracer::from_mapping_with_filter(&mapping, &filter), 2);
+    }
 }

@@ -1,6 +1,6 @@
 use std::sync::LazyLock;
 
-use rs_retrace::{Frame, RetraceContext, RetraceOptions, Retracer};
+use rs_retrace::{ClassFilter, Frame, RetraceContext, RetraceOptions, Retracer};
 use serde_json::Value;
 
 static FIXTURES: LazyLock<Value> =
@@ -22,7 +22,8 @@ fn check_trace(name: &str) {
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or_default();
-    let retracer = Retracer::from_mapping(&join_lines(&fixture["mapping"])).unwrap();
+    let mapping = join_lines(&fixture["mapping"]);
+    let retracer = Retracer::from_mapping(&mapping).unwrap();
     assert_eq!(retracer.warnings().len(), versions.len(), "{name}");
     for (warning, version) in retracer.warnings().iter().zip(versions) {
         assert!(
@@ -33,13 +34,17 @@ fn check_trace(name: &str) {
     let input = join_lines(&fixture["input"]);
     let expected = join_lines(&fixture["expected"]);
     let verbose = fixture.get("verbose").map(join_lines);
-    assert_text(&retracer, &input, &expected, RetraceOptions::default());
-    assert_text(
-        &retracer,
-        &input,
-        verbose.as_deref().unwrap_or(&expected),
-        RetraceOptions { verbose: true },
-    );
+    let filter = ClassFilter::from_stack_trace(&input);
+    let filtered = Retracer::from_mapping_with_filter(&mapping, &filter).unwrap();
+    for retracer in [&retracer, &filtered] {
+        assert_text(retracer, &input, &expected, RetraceOptions::default());
+        assert_text(
+            retracer,
+            &input,
+            verbose.as_deref().unwrap_or(&expected),
+            RetraceOptions { verbose: true },
+        );
+    }
 }
 
 fn only<T>(items: &[T]) -> &T {

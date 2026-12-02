@@ -38,6 +38,100 @@ use mapping::{
 };
 use symbols::{MethodId, MethodView, Name, Symbols};
 
+/// The residual classes whose member mappings a filtered [`Retracer`] keeps.
+///
+/// Loading a large mapping with a filter uses much less memory when only a
+/// few classes are needed, such as the classes of the frames in one stack
+/// trace. Every class keeps its original name and source file, so class and
+/// type lookups and the source files of inlined frames are unaffected.
+///
+/// The indented member lines of other classes are skipped without being
+/// checked for errors, and warnings about their metadata are not reported.
+/// Class headers are still checked.
+///
+/// ```
+/// use rs_retrace::{ClassFilter, Retracer};
+///
+/// let mapping = "\
+/// com.example.Main -> a:
+///     1:1:void run():42:42 -> b
+/// com.example.Unused -> c:
+///     1:1:void work():7:7 -> d
+/// ";
+/// let trace = "    at a.b(SourceFile:1)";
+/// let filter = ClassFilter::from_stack_trace(trace);
+/// assert!(filter.contains("a") && !filter.contains("c"));
+///
+/// let retracer = Retracer::from_mapping_with_filter(mapping, &filter)?;
+/// assert_eq!(
+///     retracer.retrace_stack_trace(trace),
+///     "    at com.example.Main.run(Main.java:42)",
+/// );
+/// // Other classes keep their names, but not their members.
+/// assert_eq!(retracer.retrace_class("c"), "com.example.Unused");
+/// assert!(retracer.retrace_method("c", "d").is_empty());
+/// # Ok::<(), rs_retrace::MappingError>(())
+/// ```
+#[derive(Clone, Debug, Default)]
+pub struct ClassFilter {
+    classes: HashSet<Box<str>>,
+}
+
+impl ClassFilter {
+    /// Creates an empty filter, which keeps no member mappings.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Keeps the members of a residual class, in Java dotted form.
+    pub fn insert(&mut self, class: &str) {
+        self.classes.get_or_insert_with(class, |class| class.into());
+    }
+
+    /// Returns whether the members of a residual class are kept.
+    pub fn contains(&self, class: &str) -> bool {
+        self.classes.contains(class)
+    }
+
+    /// Returns the residual classes whose members are kept, in no particular
+    /// order.
+    pub fn iter(&self) -> impl Iterator<Item = &str> + '_ {
+        self.classes.iter().map(Box::as_ref)
+    }
+
+    /// Keeps the classes needed to retrace a text stack trace with
+    /// [`Retracer::retrace_stack_trace`].
+    pub fn from_stack_trace(trace: &str) -> Self {
+        stack_trace::trace_lines(trace)
+            .filter_map(|(line, _)| stack_trace::frame_class(line))
+            .collect()
+    }
+
+    /// Keeps the classes needed to retrace one line with
+    /// [`Retracer::retrace_line`].
+    pub fn add_line(&mut self, line: &str) {
+        if let Some(class) = stack_trace::frame_class(line) {
+            self.insert(class);
+        }
+    }
+}
+
+impl<S: AsRef<str>> Extend<S> for ClassFilter {
+    fn extend<I: IntoIterator<Item = S>>(&mut self, classes: I) {
+        for class in classes {
+            self.insert(class.as_ref());
+        }
+    }
+}
+
+impl<S: AsRef<str>> FromIterator<S> for ClassFilter {
+    fn from_iter<I: IntoIterator<Item = S>>(classes: I) -> Self {
+        let mut filter = Self::new();
+        filter.extend(classes);
+        filter
+    }
+}
+
 /// A reusable, in-memory index of an R8 or ProGuard text mapping.
 #[derive(Debug)]
 pub struct Retracer {
@@ -124,17 +218,44 @@ impl FromStr for Retracer {
 impl Retracer {
     /// Parses a text mapping.
     pub fn from_mapping(mapping: &str) -> Result<Self, MappingError> {
-        mapping::parse_str(mapping)
+        mapping::parse_str(mapping, None)
     }
 
     /// Parses a UTF-8 mapping from a buffered reader.
     pub fn from_reader(reader: impl BufRead) -> Result<Self, MappingError> {
-        mapping::parse(reader)
+        mapping::parse(reader, None)
     }
 
     /// Opens and parses a UTF-8 mapping file.
     pub fn from_path(path: impl AsRef<Path>) -> Result<Self, MappingError> {
         Self::from_reader(BufReader::new(File::open(path)?))
+    }
+
+    /// Parses a text mapping, keeping member mappings only for the classes
+    /// in `filter`. See [`ClassFilter`].
+    pub fn from_mapping_with_filter(
+        mapping: &str,
+        filter: &ClassFilter,
+    ) -> Result<Self, MappingError> {
+        mapping::parse_str(mapping, Some(filter))
+    }
+
+    /// Parses a UTF-8 mapping from a buffered reader, keeping member mappings
+    /// only for the classes in `filter`. See [`ClassFilter`].
+    pub fn from_reader_with_filter(
+        reader: impl BufRead,
+        filter: &ClassFilter,
+    ) -> Result<Self, MappingError> {
+        mapping::parse(reader, Some(filter))
+    }
+
+    /// Opens and parses a UTF-8 mapping file, keeping member mappings only for
+    /// the classes in `filter`. See [`ClassFilter`].
+    pub fn from_path_with_filter(
+        path: impl AsRef<Path>,
+        filter: &ClassFilter,
+    ) -> Result<Self, MappingError> {
+        Self::from_reader_with_filter(BufReader::new(File::open(path)?), filter)
     }
 
     /// Returns non-fatal problems encountered while loading the mapping.

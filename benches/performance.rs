@@ -6,7 +6,7 @@ use std::fmt::Write;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use rs_retrace::{Frame, RetraceContext, Retracer};
+use rs_retrace::{ClassFilter, Frame, RetraceContext, Retracer};
 
 const CLASSES: usize = 4_096;
 const RANGES_PER_CLASS: usize = 40;
@@ -36,6 +36,24 @@ fn benchmark_mapping(mapping: &str) {
     measure("Load and index mapping", mib(mapping.len()), "MiB", || {
         black_box(Retracer::from_mapping(black_box(mapping)).unwrap());
     });
+
+    // Load only the classes of one trace, as `--trace-classes-only` does.
+    let trace = text_trace(0);
+    let filter = ClassFilter::from_stack_trace(&trace);
+    let filtered = Retracer::from_mapping_with_filter(mapping, &filter).unwrap();
+    let full = Retracer::from_mapping(mapping).unwrap();
+    assert_eq!(
+        filtered.retrace_stack_trace(&trace),
+        full.retrace_stack_trace(&trace)
+    );
+    measure(
+        "Load mapping for one trace",
+        mib(mapping.len()),
+        "MiB",
+        || {
+            black_box(Retracer::from_mapping_with_filter(black_box(mapping), &filter).unwrap());
+        },
+    );
 }
 
 fn benchmark_text(retracer: &Retracer) {

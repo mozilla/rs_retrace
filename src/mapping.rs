@@ -12,7 +12,9 @@ use hashbrown::{hash_map::Entry as MapEntry, HashMap};
 use serde_json::Value;
 
 use crate::symbols::{MethodId, Name, SymbolBuilder};
-use crate::{method_descriptor, Retracer};
+use crate::{method_descriptor, ClassFilter, Retracer};
+
+const MAPPING_VERSION_ID: &str = "com.android.tools.r8.mapping";
 
 /// A fatal error opening, reading, or parsing a mapping file.
 #[derive(Debug)]
@@ -492,7 +494,10 @@ enum Target {
 }
 
 #[derive(Default)]
-struct Parser {
+struct Parser<'f> {
+    // Classes outside the filter keep their name and source file only.
+    filter: Option<&'f ClassFilter>,
+    skipping: bool,
     classes: HashMap<Name, ClassMapping>,
     source_files: HashMap<Name, Name>,
     warnings: Vec<MappingWarning>,
@@ -508,8 +513,14 @@ struct Parser {
     version: (u32, u32),
 }
 
-pub(crate) fn parse(mut reader: impl BufRead) -> Result<Retracer, MappingError> {
-    let mut parser = Parser::default();
+pub(crate) fn parse(
+    mut reader: impl BufRead,
+    filter: Option<&ClassFilter>,
+) -> Result<Retracer, MappingError> {
+    let mut parser = Parser {
+        filter,
+        ..Parser::default()
+    };
     let mut buffer = Vec::new();
     let mut number = 0;
     loop {
@@ -539,8 +550,14 @@ pub(crate) fn parse(mut reader: impl BufRead) -> Result<Retracer, MappingError> 
     Ok(parser.finish())
 }
 
-pub(crate) fn parse_str(mapping: &str) -> Result<Retracer, MappingError> {
-    let mut parser = Parser::default();
+pub(crate) fn parse_str(
+    mapping: &str,
+    filter: Option<&ClassFilter>,
+) -> Result<Retracer, MappingError> {
+    let mut parser = Parser {
+        filter,
+        ..Parser::default()
+    };
     let mut start = 0;
     let ends = memchr::memchr_iter(b'\n', mapping.as_bytes()).map(|end| end + 1);
     for (index, end) in ends.chain(std::iter::once(mapping.len())).enumerate() {
@@ -553,8 +570,10 @@ pub(crate) fn parse_str(mapping: &str) -> Result<Retracer, MappingError> {
     Ok(parser.finish())
 }
 
-impl Parser {
+impl Parser<'_> {
     fn line(&mut self, line: &str, number: usize) -> Result<(), MappingError> {
+        // R8 and ProGuard indent members and start class headers at column 0.
+        let indented = line.as_bytes().first().is_some_and(|&b| is_ascii_space(b));
         let mut line = trim(line);
         if number == 1 {
             line = line.trim_start_matches('\u{feff}').trim_start();
@@ -562,7 +581,7 @@ impl Parser {
         if let Some(comment) = line.strip_prefix('#') {
             self.comment(trim(comment), number);
         } else if !line.is_empty() {
-            self.mapping_line(line)
+            self.mapping_line(line, indented)
                 .map_err(|message| MappingError::Syntax {
                     line: number,
                     message,
@@ -588,6 +607,7 @@ impl Parser {
     }
 
     fn finish_class(&mut self) {
+        self.skipping = false;
         let Some((renamed, original)) = self.current.take() else {
             return;
         };
@@ -645,18 +665,40 @@ impl Parser {
         kept
     }
 
-    fn mapping_line(&mut self, line: &str) -> Result<(), &'static str> {
-        let arrow =
-            memchr::memmem::rfind(line.as_bytes(), b"->").ok_or("expected a mapping arrow")?;
+    fn mapping_line(&mut self, line: &str, indented: bool) -> Result<(), &'static str> {
+        let skip_indented = self.skipping && indented;
+        if self.skipping {
+            self.target = None;
+            // Class headers end in a colon. Skip indented members without
+            // looking for a mapping arrow.
+            if skip_indented && !line.ends_with(':') {
+                return Ok(());
+            }
+        }
+        let Some(arrow) = memchr::memmem::rfind(line.as_bytes(), b"->") else {
+            return if skip_indented {
+                Ok(())
+            } else {
+                Err("expected a mapping arrow")
+            };
+        };
         let (original, renamed) = (trim(&line[..arrow]), trim(&line[arrow + 2..]));
         if let Some(renamed) = renamed.strip_suffix(':') {
             let renamed = trim(renamed);
-            if !is_name(original) || !is_name(renamed) {
+            if is_name(original) && is_name(renamed) {
+                self.finish_class();
+                self.skipping = self.filter.is_some_and(|filter| !filter.contains(renamed));
+                self.current = Some((self.symbols.intern(renamed), self.symbols.intern(original)));
+                self.target = Some(Target::Class);
+                return Ok(());
+            }
+            // An indented declaration with a type and a name can be a
+            // member with a stray colon.
+            if !(skip_indented && contains_whitespace(original)) {
                 return Err("invalid class mapping");
             }
-            self.finish_class();
-            self.current = Some((self.symbols.intern(renamed), self.symbols.intern(original)));
-            self.target = Some(Target::Class);
+        }
+        if self.skipping {
             return Ok(());
         }
         if !is_name(renamed) {
@@ -681,14 +723,26 @@ impl Parser {
         if !comment.starts_with('{') {
             return;
         }
+        // Outside its class line, a filtered-out class only needs the mapping
+        // header. Without a backslash, no escape can spell its ID differently.
+        let skipped_member = self.skipping && !matches!(self.target, Some(Target::Class));
+        if skipped_member
+            && memchr::memchr(b'\\', comment.as_bytes()).is_none()
+            && memchr::memmem::find(comment.as_bytes(), MAPPING_VERSION_ID.as_bytes()).is_none()
+        {
+            return;
+        }
         let Some(value) = parse_metadata(comment) else {
-            self.warn(line, "invalid mapping metadata");
+            // Metadata of filtered-out members is not validated.
+            if !skipped_member {
+                self.warn(line, "invalid mapping metadata");
+            }
             return;
         };
         let Some(id) = value["id"].as_str() else {
             return;
         };
-        if id == "com.android.tools.r8.mapping" {
+        if id == MAPPING_VERSION_ID {
             let version = value["version"].as_str().unwrap_or_default();
             self.version = if version == "experimental" {
                 (u32::MAX, 0)

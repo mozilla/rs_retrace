@@ -16,8 +16,8 @@ use pyo3::create_exception;
 use pyo3::exceptions::{PyOSError, PyTypeError, PyUnicodeDecodeError, PyValueError};
 use pyo3::marker::Ungil;
 use pyo3::prelude::*;
-use pyo3::types::{PyByteArray, PyBytes, PyString};
-use rs_retrace::RetraceOptions;
+use pyo3::types::{PyByteArray, PyBytes, PySet, PyString};
+use rs_retrace::{ClassFilter, RetraceOptions};
 
 create_exception!(
     rs_retrace,
@@ -108,41 +108,92 @@ fn mapping_error(error: rs_retrace::MappingError, path: Option<&Path>) -> PyErr 
     }
 }
 
+/// Builds a filter from an iterable of obfuscated class names.
+fn class_filter(classes: Option<&Bound<'_, PyAny>>) -> PyResult<Option<ClassFilter>> {
+    let Some(classes) = classes else {
+        return Ok(None);
+    };
+    // A `str` is iterable, but its characters are not class names.
+    if classes.is_instance_of::<PyString>() {
+        return Err(PyTypeError::new_err(
+            "classes must be an iterable of str, not str",
+        ));
+    }
+    let mut filter = ClassFilter::new();
+    for class in classes.try_iter()? {
+        filter.insert(class?.cast::<PyString>()?.to_str()?);
+    }
+    Ok(Some(filter))
+}
+
 /// An index of an R8 or ProGuard mapping. Reuse it for many stack traces.
 ///
 /// `mapping` is the mapping content as `str`, UTF-8 `bytes`, or `bytearray`,
 /// or a path as `os.PathLike`. Use `Retracer.from_path` to pass a path as `str`.
+///
+/// `classes` is an optional iterable of obfuscated class names, such as the
+/// result of `trace_classes`. Only these classes keep their method and field
+/// mappings, which uses much less memory and time with a large mapping. Every
+/// class keeps its original name and source file. Indented member lines of
+/// other classes are not checked for errors, but class headers still are.
 #[pyclass(frozen, name = "Retracer", module = "rs_retrace")]
 struct PyRetracer(rs_retrace::Retracer);
 
 impl PyRetracer {
-    fn load(py: Python<'_>, input: &Input<'_>) -> PyResult<Self> {
+    fn load(py: Python<'_>, input: &Input<'_>, filter: Option<&ClassFilter>) -> PyResult<Self> {
+        use rs_retrace::Retracer;
         let retracer = match input {
             // Stream files instead of reading them into memory first.
             Input::Path(path) => py
-                .detach(|| rs_retrace::Retracer::from_path(path))
+                .detach(|| match filter {
+                    Some(filter) => Retracer::from_path_with_filter(path, filter),
+                    None => Retracer::from_path(path),
+                })
                 .map_err(|error| mapping_error(error, Some(path)))?,
             _ => {
                 let text = input.text(py)?;
-                run(py, text.len(), || rs_retrace::Retracer::from_mapping(&text))
-                    .map_err(|error| mapping_error(error, None))?
+                run(py, text.len(), || match filter {
+                    Some(filter) => Retracer::from_mapping_with_filter(&text, filter),
+                    None => Retracer::from_mapping(&text),
+                })
+                .map_err(|error| mapping_error(error, None))?
             }
         };
         Ok(Self(retracer))
+    }
+
+    fn retrace_text(&self, py: Python<'_>, trace: &str, verbose: bool) -> String {
+        let options = RetraceOptions { verbose };
+        run(py, trace.len(), || {
+            self.0.retrace_stack_trace_with_options(trace, options)
+        })
     }
 }
 
 #[pymethods]
 impl PyRetracer {
     #[new]
-    fn new(py: Python<'_>, mapping: &Bound<'_, PyAny>) -> PyResult<Self> {
-        Self::load(py, &Input::extract(mapping)?)
+    #[pyo3(signature = (mapping, *, classes = None))]
+    fn new(
+        py: Python<'_>,
+        mapping: &Bound<'_, PyAny>,
+        classes: Option<&Bound<'_, PyAny>>,
+    ) -> PyResult<Self> {
+        let filter = class_filter(classes)?;
+        Self::load(py, &Input::extract(mapping)?, filter.as_ref())
     }
 
-    /// Parses the mapping file at `path`.
+    /// Parses the mapping file at `path`. `classes` works as in the
+    /// constructor.
     #[staticmethod]
-    fn from_path(py: Python<'_>, path: PathBuf) -> PyResult<Self> {
-        Self::load(py, &Input::Path(path))
+    #[pyo3(signature = (path, *, classes = None))]
+    fn from_path(
+        py: Python<'_>,
+        path: PathBuf,
+        classes: Option<&Bound<'_, PyAny>>,
+    ) -> PyResult<Self> {
+        let filter = class_filter(classes)?;
+        Self::load(py, &Input::Path(path), filter.as_ref())
     }
 
     /// Non-fatal problems found in the mapping, as `(line, message)` pairs.
@@ -162,10 +213,7 @@ impl PyRetracer {
     fn retrace(&self, py: Python<'_>, trace: &Bound<'_, PyAny>, verbose: bool) -> PyResult<String> {
         let input = Input::extract(trace)?;
         let text = input.text(py)?;
-        let options = RetraceOptions { verbose };
-        Ok(run(py, text.len(), || {
-            self.0.retrace_stack_trace_with_options(&text, options)
-        }))
+        Ok(self.retrace_text(py, &text, verbose))
     }
 
     /// Returns the original name of an obfuscated class, or the name itself
@@ -287,16 +335,43 @@ impl Field {
 /// Retraces `trace` with `mapping` once. Both accept `str`, UTF-8 `bytes`,
 /// `bytearray`, or an `os.PathLike` path. Create a `Retracer` to retrace
 /// several traces with the same mapping.
+///
+/// With `trace_classes_only=True`, only the classes in `trace` keep their
+/// method and field mappings. This uses much less memory and time with a
+/// large mapping, but the member lines of other classes are not checked for
+/// errors.
 #[pyfunction]
-#[pyo3(signature = (mapping, trace, *, verbose = false))]
+#[pyo3(signature = (mapping, trace, *, verbose = false, trace_classes_only = false))]
 fn retrace(
     py: Python<'_>,
     mapping: &Bound<'_, PyAny>,
     trace: &Bound<'_, PyAny>,
     verbose: bool,
+    trace_classes_only: bool,
 ) -> PyResult<String> {
-    let retracer = PyRetracer::load(py, &Input::extract(mapping)?)?;
-    retracer.retrace(py, trace, verbose)
+    let mapping = Input::extract(mapping)?;
+    if !trace_classes_only {
+        // Report mapping errors before trace errors.
+        let retracer = PyRetracer::load(py, &mapping, None)?;
+        return retracer.retrace(py, trace, verbose);
+    }
+    // The filter needs the trace before the mapping is loaded.
+    let trace = Input::extract(trace)?;
+    let trace = trace.text(py)?;
+    let filter = run(py, trace.len(), || ClassFilter::from_stack_trace(&trace));
+    let retracer = PyRetracer::load(py, &mapping, Some(&filter))?;
+    Ok(retracer.retrace_text(py, &trace, verbose))
+}
+
+/// Returns the obfuscated classes of the frames in `trace`, which accepts
+/// `str`, UTF-8 `bytes`, `bytearray`, or an `os.PathLike` path. Pass them as
+/// `classes` to `Retracer` to load only what retracing `trace` needs.
+#[pyfunction]
+fn trace_classes<'py>(py: Python<'py>, trace: &Bound<'_, PyAny>) -> PyResult<Bound<'py, PySet>> {
+    let input = Input::extract(trace)?;
+    let text = input.text(py)?;
+    let filter = run(py, text.len(), || ClassFilter::from_stack_trace(&text));
+    PySet::new(py, filter.iter())
 }
 
 /// Retrace R8 and ProGuard obfuscated JVM and Android stack traces.
@@ -305,7 +380,7 @@ mod rs_retrace_py {
     use pyo3::prelude::*;
 
     #[pymodule_export]
-    use super::{retrace, Field, Method, PyRetracer};
+    use super::{retrace, trace_classes, Field, Method, PyRetracer};
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {

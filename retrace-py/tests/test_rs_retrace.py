@@ -19,6 +19,7 @@ com.example.Main -> a:
     void run(int) -> c
     void run(java.lang.String) -> c
 """
+MAPPING_WITH_INVALID_MEMBER = MAPPING + "x.Y -> z:\n    not a valid member -> b\n"
 
 TRACE = "e: boom\n\tat a.b(SourceFile:1)\n\tat a.c(Unknown Source)\n"
 RETRACED = (
@@ -131,6 +132,36 @@ def test_shares_a_retracer_between_threads(retracer: rs_retrace.Retracer) -> Non
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(retracer.retrace, [TRACE] * 64))
     assert results == [RETRACED] * 64
+
+
+def test_loads_only_the_requested_classes(mapping_path: Path) -> None:
+    classes = rs_retrace.trace_classes(TRACE)
+    assert classes == {"a"}
+    retracer = rs_retrace.Retracer(MAPPING_WITH_INVALID_MEMBER, classes=classes)
+    assert retracer.retrace(TRACE) == RETRACED
+    assert retracer.retrace_class("z") == "x.Y"
+    assert retracer.retrace_field("a", "f")
+
+    retracer = rs_retrace.Retracer.from_path(mapping_path, classes=iter(["e"]))
+    assert retracer.retrace_class("a") == "com.example.Main"
+    assert retracer.retrace_method("a", "b") == []
+    assert rs_retrace.Retracer(mapping_path, classes=()).retrace_field("a", "f") == []
+
+    with pytest.raises(TypeError, match="not str"):
+        rs_retrace.Retracer(MAPPING, classes="a")
+    with pytest.raises(TypeError):
+        rs_retrace.Retracer(MAPPING, classes=[1])
+
+
+def test_filters_a_single_trace_on_request(tmp_path: Path) -> None:
+    mapping = MAPPING_WITH_INVALID_MEMBER
+    assert rs_retrace.retrace(mapping, TRACE, trace_classes_only=True) == RETRACED
+
+    missing = tmp_path / "missing.txt"
+    with pytest.raises(rs_retrace.MappingError):
+        rs_retrace.retrace(mapping, missing)
+    with pytest.raises(FileNotFoundError):
+        rs_retrace.retrace(mapping, missing, trace_classes_only=True)
 
 
 def test_exposes_the_installed_version() -> None:
