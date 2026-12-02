@@ -150,7 +150,7 @@ def test_loads_only_the_requested_classes(mapping_path: Path) -> None:
     with pytest.raises(TypeError, match="not str"):
         rs_retrace.Retracer(MAPPING, classes="a")
     with pytest.raises(TypeError):
-        rs_retrace.Retracer(MAPPING, classes=[1])
+        rs_retrace.Retracer(MAPPING, classes=[1])  # type: ignore[list-item]
 
 
 def test_filters_a_single_trace_on_request(tmp_path: Path) -> None:
